@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>빛에서 시작된 우주 — 상대성 이론 인터랙티브 전시</title>
-  <meta name="description" content="수식 없이 4단계 인터랙티브 시뮬레이션으로 체험하는 아인슈타인의 상대성 이론: 빛시계, 동시성, 블랙홀과 중력파, 그리고 내 손안의 GPS까지." />
-  <meta property="og:title" content="빛에서 시작된 우주 — 상대성 이론 인터랙티브 전시" />
-  <meta property="og:description" content="빛의 속도는 절대 변하지 않는다. 단 하나의 발견이 시간, 공간, 중력, 그리고 오늘의 GPS를 어떻게 바꿨는지 직접 체험해 보세요." />
+  <title>빛에서 시작된 우주 — 아인슈타인 물리학 인터랙티브 전시</title>
+  <meta name="description" content="수식 없이 7막 인터랙티브 시뮬레이션으로 체험하는 아인슈타인의 물리학: 시간 지연, 동시성, E=mc², 중력파, 광전 효과(노벨상), 브라운 운동(원자의 증명), 그리고 GPS까지." />
+  <meta property="og:title" content="빛에서 시작된 우주 — 아인슈타인 물리학 인터랙티브 전시" />
+  <meta property="og:description" content="상대성 이론부터 노벨상을 안긴 광전 효과, 원자를 증명한 브라운 운동, E=mc²까지 — 아인슈타인이 바꾼 우주를 직접 체험해 보세요." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#050814" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b1a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23050814' stroke='%23fb923c' stroke-width='3'/%3E%3Ccircle cx='49' cy='19' r='3.5' fill='%23f6c453'/%3E%3C/svg%3E" />
@@ -17,23 +17,26 @@
   <canvas id="bg-stars" aria-hidden="true"></canvas>
 
   <div class="shell">
-    <!-- 상단 전시 헤더 & 4막 네비게이션 -->
+    <!-- 상단 전시 헤더 & 7막 네비게이션 -->
     <header class="topbar">
       <div class="brand-row">
         <div class="brand">
           <span class="brand-dot" aria-hidden="true"></span>
-          <span class="brand-label">COSMOS EXHIBIT · 1905–1915</span>
+          <span class="brand-label">EINSTEIN EXHIBIT · 1905–1917</span>
         </div>
 
         <div class="header-actions">
           <nav class="act-nav" role="tablist" aria-label="전시 막 선택">
             <button id="act-btn-1" class="act-tab is-active" type="button" role="tab" aria-selected="true">1. 시간</button>
             <button id="act-btn-2" class="act-tab" type="button" role="tab" aria-selected="false">2. 동시</button>
-            <button id="act-btn-3" class="act-tab" type="button" role="tab" aria-selected="false">3. 중력</button>
-            <button id="act-btn-4" class="act-tab" type="button" role="tab" aria-selected="false">4. 증명</button>
+            <button id="act-btn-3" class="act-tab" type="button" role="tab" aria-selected="false">3. E=mc²</button>
+            <button id="act-btn-4" class="act-tab" type="button" role="tab" aria-selected="false">4. 중력</button>
+            <button id="act-btn-5" class="act-tab" type="button" role="tab" aria-selected="false">5. 광전효과</button>
+            <button id="act-btn-6" class="act-tab" type="button" role="tab" aria-selected="false">6. 브라운운동</button>
+            <button id="act-btn-7" class="act-tab" type="button" role="tab" aria-selected="false">7. 증명</button>
           </nav>
 
-          <button id="btn-sound" class="sound-btn" type="button" aria-pressed="false" title="시계·중력파 사운드 켜기/끄기">
+          <button id="btn-sound" class="sound-btn" type="button" aria-pressed="false" title="시계·중력파·광자 사운드 켜기/끄기">
             <span class="sound-icon" aria-hidden="true">♪</span>
             <span id="sound-label">소리 꺼짐</span>
           </button>
@@ -84,8 +87,19 @@
           <button id="s2-replay" type="button" class="primary-btn">양쪽 빛 다시 켜기</button>
         </div>
 
-        <!-- 제3막 컨트롤: 천체 올리기 + 블랙홀 충돌 중력파 -->
+        <!-- 제3막 컨트롤: 질량-에너지 등가 (E=mc²) -->
         <div id="ctrl-3" class="ctrl-panel is-hidden">
+          <div class="btn-group">
+            <span class="ctrl-label">에너지 변환 방식</span>
+            <button type="button" data-emc-mode="chemical" class="chip-btn emc-m-btn">석탄 연소 (화학)</button>
+            <button type="button" data-emc-mode="fusion" class="chip-btn emc-m-btn is-selected">태양 핵융합 (0.7%)</button>
+            <button type="button" data-emc-mode="annihilation" class="chip-btn chip-accent emc-m-btn">물질·반물질 (100%)</button>
+          </div>
+          <button id="emc-trigger" type="button" class="primary-btn">반응 다시 일으키기</button>
+        </div>
+
+        <!-- 제4막 컨트롤: 천체 올리기 + 블랙홀 충돌 중력파 -->
+        <div id="ctrl-4" class="ctrl-panel is-hidden">
           <div class="btn-group">
             <span class="ctrl-label">시공간 위에 올리기</span>
             <button type="button" data-s3-mode="empty" class="chip-btn s3-m-btn">텅 빈 우주</button>
@@ -99,8 +113,42 @@
           </div>
         </div>
 
-        <!-- 제4막 컨트롤: GPS 상대성 보정 ON/OFF 스위치 -->
-        <div id="ctrl-4" class="ctrl-panel is-hidden">
+        <!-- 제5막 컨트롤: 광전 효과 (빛의 진동수 & 밝기) -->
+        <div id="ctrl-5" class="ctrl-panel is-hidden">
+          <div class="slider-group">
+            <label for="pe-freq" class="ctrl-label">빛의 색상 (에너지)</label>
+            <input id="pe-freq" class="range-input range-spectrum" type="range" min="0" max="100" value="18" step="1" />
+            <span id="pe-badge" class="pill-metric">빨강 · 1.8 eV</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" data-pe-preset="15" class="chip-btn pe-p-btn">빨강 (실패)</button>
+            <button type="button" data-pe-preset="70" class="chip-btn pe-p-btn">파랑 (방출!)</button>
+            <button type="button" data-pe-preset="96" class="chip-btn chip-accent pe-p-btn">자외선</button>
+            <div class="segmented" role="group" aria-label="빛의 세기">
+              <button id="pe-dim" type="button" class="seg-btn">약한 빛</button>
+              <button id="pe-bright" type="button" class="seg-btn is-selected">강한 빛</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 제6막 컨트롤: 브라운 운동 (온도 & 물 분자 투시) -->
+        <div id="ctrl-6" class="ctrl-panel is-hidden">
+          <div class="slider-group">
+            <label for="bm-temp" class="ctrl-label">물 온도</label>
+            <input id="bm-temp" class="range-input" type="range" min="5" max="95" value="35" step="1" />
+            <span id="bm-badge" class="pill-metric">35°C · 상온</span>
+          </div>
+          <div class="btn-group">
+            <div class="segmented" role="group" aria-label="물 분자 표시">
+              <button id="bm-hide" type="button" class="seg-btn is-selected">현미경 시야</button>
+              <button id="bm-xray" type="button" class="seg-btn seg-cyan">물 분자 투시 (원자!)</button>
+            </div>
+            <button id="bm-reset" type="button" class="ghost-btn">궤적 리셋</button>
+          </div>
+        </div>
+
+        <!-- 제7막 컨트롤: GPS 상대성 보정 ON/OFF 스위치 -->
+        <div id="ctrl-7" class="ctrl-panel is-hidden">
           <div class="gps-toggle-wrap">
             <span class="ctrl-label">위성 시계 상대성 보정 (+38μs/일)</span>
             <div class="segmented" role="group" aria-label="GPS 상대성 보정">
@@ -115,12 +163,32 @@
         </div>
       </div>
 
-      <!-- 제4막 전용: 인류가 검증한 100년의 증명 연표 -->
-      <div id="proof-strip" class="proof-strip is-hidden" aria-label="상대성 이론 관측 증명 연표">
+      <!-- 제7막 전용: 아인슈타인의 이론이 만든 현대 문명 연표 -->
+      <div id="proof-strip" class="proof-strip is-hidden" aria-label="아인슈타인 이론 관측 및 기술 증명 연표">
+        <div class="proof-item">
+          <span class="proof-year">1905</span>
+          <strong>광전 효과 (노벨상)</strong>
+          <p>태양광 패널과 스마트폰 카메라 이미지 센서의 핵심 원리</p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-year">1908</span>
+          <strong>원자의 실재 확정</strong>
+          <p>장 페랭이 브라운 운동 예측을 실험으로 입증해 원자론 확립</p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-year">1917</span>
+          <strong>유도 방출 → 레이저</strong>
+          <p>아인슈타인이 예언한 빛의 증폭이 광통신·레이저 기술로 탄생</p>
+        </div>
         <div class="proof-item">
           <span class="proof-year">1919</span>
           <strong>개기일식 별빛 굴절</strong>
           <p>태양 옆을 지난 별빛이 실제로 휘는 현상을 최초 관측</p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-year">1939–</span>
+          <strong>E = mc² &amp; 핵에너지</strong>
+          <p>태양의 핵융합 원리 해명 및 PET 암 진단·원자력에 응용</p>
         </div>
         <div class="proof-item">
           <span class="proof-year">1978</span>

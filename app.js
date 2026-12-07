@@ -16,12 +16,18 @@
     document.getElementById('act-btn-2'),
     document.getElementById('act-btn-3'),
     document.getElementById('act-btn-4'),
+    document.getElementById('act-btn-5'),
+    document.getElementById('act-btn-6'),
+    document.getElementById('act-btn-7'),
   ];
   const ctrlPanels = [
     document.getElementById('ctrl-1'),
     document.getElementById('ctrl-2'),
     document.getElementById('ctrl-3'),
     document.getElementById('ctrl-4'),
+    document.getElementById('ctrl-5'),
+    document.getElementById('ctrl-6'),
+    document.getElementById('ctrl-7'),
   ];
 
   const actKicker = document.getElementById('act-kicker');
@@ -35,7 +41,7 @@
   const btnSound = document.getElementById('btn-sound');
   const soundLabel = document.getElementById('sound-label');
 
-  // 제1막 컨트롤
+  // 제1막 컨트롤 (시간 지연)
   const s1Speed = document.getElementById('s1-speed');
   const s1Badge = document.getElementById('s1-badge');
   const s1Stop = document.getElementById('s1-stop');
@@ -43,15 +49,33 @@
   const s1Max = document.getElementById('s1-max');
   const s1Reset = document.getElementById('s1-reset');
 
-  // 제2막 컨트롤
+  // 제2막 컨트롤 (동시성)
   const s2Btns = document.querySelectorAll('.s2-v-btn');
   const s2Replay = document.getElementById('s2-replay');
 
-  // 제3막 컨트롤
+  // 제3막 컨트롤 (E=mc²)
+  const emcBtns = document.querySelectorAll('.emc-m-btn');
+  const emcTrigger = document.getElementById('emc-trigger');
+
+  // 제4막 컨트롤 (중력 & 중력파)
   const s3Btns = document.querySelectorAll('.s3-m-btn');
   const s3Reset = document.getElementById('s3-reset');
 
-  // 제4막 컨트롤
+  // 제5막 컨트롤 (광전 효과)
+  const peFreq = document.getElementById('pe-freq');
+  const peBadge = document.getElementById('pe-badge');
+  const pePresetBtns = document.querySelectorAll('.pe-p-btn');
+  const peDimBtn = document.getElementById('pe-dim');
+  const peBrightBtn = document.getElementById('pe-bright');
+
+  // 제6막 컨트롤 (브라운 운동)
+  const bmTemp = document.getElementById('bm-temp');
+  const bmBadge = document.getElementById('bm-badge');
+  const bmHideBtn = document.getElementById('bm-hide');
+  const bmXrayBtn = document.getElementById('bm-xray');
+  const bmResetBtn = document.getElementById('bm-reset');
+
+  // 제7막 컨트롤 (GPS)
   const gpsOnBtn = document.getElementById('gps-on');
   const gpsOffBtn = document.getElementById('gps-off');
   const gpsDriftBadge = document.getElementById('gps-drift-badge');
@@ -147,6 +171,33 @@
         osc.start(now);
         osc.stop(now + 0.72);
       } catch (_) {}
+    },
+    playBurst(high = false) {
+      if (!this.enabled || !this.ctx) return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(high ? 520 : 280, now);
+        osc.frequency.exponentialRampToValueAtTime(high ? 1180 : 620, now + 0.14);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.42);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.46);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      } catch (_) {}
+    },
+    lastPopAt: 0,
+    playPop(freq = 760, vol = 0.035) {
+      if (!this.enabled || !this.ctx) return;
+      const nowMs = performance.now();
+      if (nowMs - this.lastPopAt < 85) return;
+      this.lastPopAt = nowMs;
+      this.playTick(freq, vol);
     },
   };
 
@@ -309,9 +360,9 @@
   }
 
   // =========================================================================
-  // 6. 4막 상태 정의
+  // 6. 7막 상태 정의
   // =========================================================================
-  let currentAct = 1; // 1 | 2 | 3 | 4
+  let currentAct = 1; // 1 | 2 | 3 | 4 | 5 | 6 | 7
 
   // 제1막: 빛 공 시계
   const act1 = {
@@ -333,7 +384,17 @@
     playedPlat: false,
   };
 
-  // 제3막: 시공간 직물 & 블랙홀 충돌 중력파
+  // 제3막: 질량-에너지 등가 (E = mc²)
+  const actEmc = {
+    mode: 'fusion', // 'chemical' | 'fusion' | 'annihilation'
+    phaseT: 0,      // 0 ~ 1.4 접근, 1.4 충돌, 1.4 ~ 3.6 방출 후 자동 반복
+    collided: false,
+    flash: 0,
+    photons: [],
+    reactions: 0,
+  };
+
+  // 제4막: 시공간 직물 & 블랙홀 충돌 중력파
   const act3 = {
     mode: 'blackhole', // 'empty' | 'sun' | 'blackhole' | 'merger'
     mass: 0.88,
@@ -349,7 +410,35 @@
     waveOriginT: -10,
   };
 
-  // 제4막: GPS 11km 오차 실험
+  // 제5막: 광전 효과 (1905 · 노벨 물리학상)
+  const actPe = {
+    freqVal: 18,       // 0 (700nm 적색) ~ 100 (320nm 자외선)
+    bright: true,      // false: 약한 빛, true: 강한 빛
+    thresholdEv: 2.3,  // 금속 탈출 문턱 에너지 (eV)
+    photons: [],
+    electrons: [],
+    sparks: [],
+    spawnT: 0,
+    currentMa: 0,
+    ejectedCount: 0,
+    time: 0,
+  };
+
+  // 제6막: 브라운 운동 (1905 · 원자의 증명)
+  const actBm = {
+    tempC: 35,         // 5 ~ 95 °C
+    showAtoms: false,  // false: 현미경 시야, true: 물 분자 투시
+    pollen: { x: 0, y: 0, vx: 0, vy: 0, r: 22 },
+    startX: 0,
+    startY: 0,
+    trail: [],
+    atoms: [],
+    impacts: [],
+    hits: 0,
+    initialized: false,
+  };
+
+  // 제7막: GPS 11km 오차 실험
   const act4 = {
     correctionOn: true,
     hours: 0,          // 경과 시간 (0 ~ 24시간)
@@ -368,22 +457,33 @@
       b.setAttribute('aria-selected', String(on));
     });
     ctrlPanels.forEach((p, idx) => p.classList.toggle('is-hidden', idx + 1 !== n));
-    proofStrip.classList.toggle('is-hidden', n !== 4);
+    proofStrip.classList.toggle('is-hidden', n !== 7);
 
     btnPrev.disabled = n === 1;
-    stageCanvas.style.cursor = n === 3 ? 'pointer' : 'default';
+    stageCanvas.style.cursor = n === 4 ? 'pointer' : 'default';
 
     if (n === 1) {
       btnNext.textContent = "제2막: 사라진 '동시' →";
       updateAct1Copy();
     } else if (n === 2) {
-      btnNext.textContent = '제3막: 휘어진 우주와 중력파 →';
+      btnNext.textContent = '제3막: 질량과 에너지 (E=mc²) →';
       resetAct2();
       updateAct2Copy();
     } else if (n === 3) {
-      btnNext.textContent = '제4막: 내 손안의 GPS 증명 →';
+      btnNext.textContent = '제4막: 휘어진 우주와 중력파 →';
+      resetEmc(false);
+      updateEmcCopy();
+    } else if (n === 4) {
+      btnNext.textContent = '제5막: 빛의 알갱이 (광전효과) →';
       if (act3.marbles.length === 0) seedAct3();
       updateAct3Copy();
+    } else if (n === 5) {
+      btnNext.textContent = '제6막: 원자의 증명 (브라운운동) →';
+      updatePeCopy();
+    } else if (n === 6) {
+      btnNext.textContent = '제7막: 내 손안의 GPS 증명 →';
+      if (!actBm.initialized) initBm();
+      updateBmCopy();
     } else {
       btnNext.textContent = '제1막부터 다시 체험 ↺';
       updateAct4Copy();
@@ -397,7 +497,7 @@
     s1Badge.textContent = pct === 0 ? '정지 (0%)' : `빛 속도의 ${pct}%`;
 
     if (currentAct !== 1) return;
-    actKicker.textContent = '제1막 · 300년 상식의 붕괴';
+    actKicker.textContent = '제1막 · 특수 상대성 이론 (1905) · 시간 지연';
     actTitle.textContent = pct === 0
       ? '멈춰 있을 때는 지구와 탐사선의 시간이 똑같이 흐릅니다'
       : `빛 속도의 ${pct}%로 날면 탐사선 시간은 ${ratePct}% 속도로 느려집니다`;
@@ -416,7 +516,7 @@
   function updateAct2Copy() {
     if (currentAct !== 2) return;
     const moving = act2.beta > 0.01;
-    actKicker.textContent = '제2막 · 시간과 공간이 하나로 얽히다';
+    actKicker.textContent = '제2막 · 특수 상대성 이론 (1905) · 동시성의 상대성';
     actTitle.textContent = moving
       ? '동시에 켜진 두 빛 — 왜 열차 안에서는 앞쪽 빛이 먼저 도착할까?'
       : '열차가 멈춰 있을 때는 두 관찰자 모두 양쪽 빛을 동시에 봅니다';
@@ -428,9 +528,35 @@
       : '정지 상태에서는 열차 승객과 정거장 관찰자 모두 양쪽 빛을 정확히 동시에 받습니다.';
   }
 
-  function updateAct3Copy() {
+  function resetEmc(keepCount = true) {
+    actEmc.phaseT = 0;
+    actEmc.collided = false;
+    actEmc.flash = 0;
+    actEmc.photons = [];
+    if (!keepCount) actEmc.reactions = 0;
+  }
+
+  function updateEmcCopy() {
     if (currentAct !== 3) return;
-    actKicker.textContent = '제3막 · 중력은 힘이 아니라 우주의 모양이다';
+    actKicker.textContent = '제3막 · 질량-에너지 등가 원리 (1905) · E = mc²';
+    if (actEmc.mode === 'chemical') {
+      actTitle.textContent = '석탄 연소는 원자의 결합만 바꿀 뿐, 질량은 거의 사라지지 않습니다';
+      actSubtitle.innerHTML = '화학 반응에서 에너지로 바뀌는 질량은 겨우 <strong>0.00000003%</strong>. 아래에서 <strong>태양 핵융합</strong>이나 <strong>100% 질량 변환</strong>과 비교해 보세요.';
+      insightText.innerHTML = '우리가 일상에서 불을 피워 얻는 화학 에너지는 원자 껍질(전자)의 재배치일 뿐입니다. 질량 자체가 에너지로 바뀌는 비율은 극도로 미미합니다.';
+    } else if (actEmc.mode === 'fusion') {
+      actTitle.textContent = '태양이 46억 년째 타오르는 비밀 — 사라진 0.7%의 질량이 빛이 됩니다';
+      actSubtitle.innerHTML = '수소 원자핵 4개가 헬륨 1개로 합쳐질 때 <strong>사라진 0.7%의 질량</strong>이 빛의 속도 제곱(c²)만큼 증폭되어 태양빛으로 쏟아집니다.';
+      insightText.innerHTML = '태양은 매초 약 <strong>400만 톤의 질량</strong>을 순수한 빛 에너지로 바꾸어 우주에 뿌리고 있습니다. <strong>E = mc²</strong>는 별이 빛나는 이유를 인류 최초로 밝혀낸 공식입니다.';
+    } else {
+      actTitle.textContent = '질량 1g이 100% 에너지로 바뀌면 석탄 3,000톤과 맞먹습니다';
+      actSubtitle.innerHTML = '물질과 반물질이 만나면 질량이 남김없이 <strong>100% 순수 빛(감마선)</strong>으로 바뀝니다. 질량은 곧 <strong>얼어붙은 거대한 에너지</strong>입니다.';
+      insightText.innerHTML = '종이 클립 1개(약 1g) 속에 잠든 에너지는 <strong>90조 줄(J)</strong> — 석탄 3,000톤을 태우는 것과 같습니다. 병원의 <strong>PET 암 진단 촬영</strong>도 바로 이 물질-반물질 소멸 빛을 이용합니다.';
+    }
+  }
+
+  function updateAct3Copy() {
+    if (currentAct !== 4) return;
+    actKicker.textContent = '제4막 · 일반 상대성 이론 (1915) · 휘어진 시공간과 중력파';
 
     if (act3.mode === 'empty') {
       actTitle.textContent = '질량이 없는 빈 우주는 평평한 시공간 직물입니다';
@@ -455,9 +581,66 @@
     }
   }
 
+  function getPeSpec(val) {
+    // val: 0 (700nm, 1.77eV) ~ 100 (310nm, 4.00eV)
+    const nm = Math.round(700 - (val / 100) * 390);
+    const ev = 1240 / nm;
+    let name = '빨강';
+    let color = '#ef4444';
+    if (val >= 85) { name = '자외선'; color = '#a855f7'; }
+    else if (val >= 66) { name = '파랑'; color = '#38bdf8'; }
+    else if (val >= 48) { name = '초록'; color = '#22c55e'; }
+    else if (val >= 32) { name = '노랑'; color = '#eab308'; }
+    else if (val >= 18) { name = '주황'; color = '#f97316'; }
+    return { nm, ev, name, color, ejects: ev >= actPe.thresholdEv };
+  }
+
+  function updatePeCopy() {
+    const spec = getPeSpec(actPe.freqVal);
+    peBadge.textContent = `${spec.name} · ${spec.ev.toFixed(2)} eV`;
+    peBadge.style.color = spec.color;
+    peBadge.style.borderColor = spec.color + '66';
+    peBadge.style.background = spec.color + '20';
+
+    if (currentAct !== 5) return;
+    actKicker.textContent = '제5막 · 광전 효과 (1905) · 1921 노벨 물리학상 수상 업적';
+    if (!spec.ejects) {
+      actTitle.textContent = actPe.bright
+        ? `아무리 강한 ${spec.name} 빛을 쏘아도 전자는 단 하나도 튀어나오지 않습니다`
+        : `${spec.name} 빛은 에너지가 부족해 금속 속 전자를 떼어내지 못합니다`;
+      actSubtitle.innerHTML = '빛이 연속된 파동이라면 밝기를 높일 때 전자가 나와야 합니다. 슬라이더를 <strong>파랑·자외선</strong> 쪽으로 올려보세요!';
+      insightText.innerHTML = `금속에서 전자를 떼어내려면 광자 1개가 최소 <strong>${actPe.thresholdEv.toFixed(1)} eV</strong> 이상의 에너지를 가져야 합니다. 현재 ${spec.name} 광자는 <strong>${spec.ev.toFixed(2)} eV</strong>뿐이라 아무리 밝게 비춰도 전류는 0입니다.`;
+    } else {
+      const ke = spec.ev - actPe.thresholdEv;
+      actTitle.textContent = `${spec.name} 광자 알갱이가 금속 속 전자를 튕겨내 전류가 흐릅니다!`;
+      actSubtitle.innerHTML = actPe.bright
+        ? '<strong>강한 빛</strong>은 광자 개수를 늘려 더 많은 전자를 튕겨냅니다. <strong>약한 빛</strong>으로 바꿔도 전자가 즉시 튀어나오는지 확인해 보세요.'
+        : '빛을 <strong>약하게</strong> 줄여도 광자 1개의 에너지가 충분하므로 전자는 여전히 즉시 튀어나옵니다!';
+      insightText.innerHTML = `아인슈타인은 빛이 <strong>에너지 알갱이(광자)</strong>라는 혁명적 가설로 <strong>1921년 노벨 물리학상</strong>을 받았습니다. 현재 남은 에너지 <strong>${ke.toFixed(2)} eV</strong>가 전자의 속도가 되며, 이 원리가 오늘의 <strong>태양광 패널과 스마트폰 카메라</strong>를 작동시킵니다.`;
+    }
+  }
+
+  function updateBmCopy() {
+    const t = actBm.tempC;
+    const label = t < 20 ? '차가움' : t < 50 ? '상온' : t < 75 ? '따뜻함' : '뜨거움';
+    bmBadge.textContent = `${t}°C · ${label}`;
+
+    if (currentAct !== 6) return;
+    actKicker.textContent = '제6막 · 브라운 운동 (1905) · 보이지 않는 원자의 증명';
+    if (!actBm.showAtoms) {
+      actTitle.textContent = '잔잔한 물 위의 꽃가루는 왜 멈추지 않고 제멋대로 떨릴까?';
+      actSubtitle.innerHTML = '1905년 이전까지 많은 과학자들이 원자의 존재를 의심했습니다. 아래 <strong>물 분자 투시 (원자!)</strong>를 눌러 비밀을 확인해 보세요.';
+      insightText.innerHTML = '아무것도 보이지 않는 물속에서 꽃가루가 끊임없이 지그재그로 움직입니다. 아인슈타인은 이 무작위 떨림을 수학으로 풀어내어 <strong>원자의 크기와 존재를 최초로 증명</strong>했습니다.';
+    } else {
+      actTitle.textContent = `보이지 않는 물 분자들이 ${t}°C의 열에너지로 꽃가루를 사방에서 두드립니다!`;
+      actSubtitle.innerHTML = '<strong>물 온도</strong>를 높여 보세요. 분자들이 더 빠르게 충돌할수록 꽃가루가 훨씬 넓게 퍼져나갑니다(확산).';
+      insightText.innerHTML = '원자 하나는 현미경으로도 보이지 않지만, 수억 개의 분자가 불균형하게 부딪히는 충격이 거대한 꽃가루를 흔듭니다. 3년 뒤 장 페랭이 아인슈타인의 공식을 실험으로 입증하며 <strong>인류의 원자 논쟁이 끝났습니다.</strong>';
+    }
+  }
+
   function updateAct4Copy() {
-    if (currentAct !== 4) return;
-    actKicker.textContent = '제4막 · 지금 이 순간, 내 손안에서 작동하는 우주 법칙';
+    if (currentAct !== 7) return;
+    actKicker.textContent = '제7막 · 지금 이 순간, 내 손안에서 작동하는 아인슈타인의 법칙';
     if (act4.correctionOn) {
       actTitle.textContent = '상대성 이론이 없다면 오늘의 스마트폰 내비게이션도 작동하지 않습니다';
       actSubtitle.innerHTML = '고도 20,200km GPS 위성의 시계는 지구보다 매일 <strong>+38마이크로초</strong> 빨라지며, 시스템이 이를 자동 보정하고 있습니다.';
@@ -468,7 +651,7 @@
       const driftKm = (act4.hours / 24) * 11.4;
       actTitle.textContent = `보정을 끄자 하루 만에 내 위치가 ${driftKm.toFixed(1)} km 빗나갔습니다!`;
       actSubtitle.innerHTML = '빛은 1마이크로초에 300m를 날아가므로, 하루 38μs의 시계 오차가 곧바로 <strong>11.4 km의 위치 오차</strong>로 쌓입니다.';
-      insightText.innerHTML = '상대성 이론은 먼 우주의 철학이 아니라, 지금 이 순간에도 인류의 GPS·항공·금융 시각 동기화를 지탱하는 <strong>검증된 우주의 작동 원리</strong>입니다.';
+      insightText.innerHTML = '광전 효과(카메라·태양광), 유도 방출(레이저), 브라운 운동(원자), E=mc², 그리고 상대성 이론(GPS)까지 — 아인슈타인의 이론은 지금 이 순간에도 <strong>현대 문명 전체를 지탱</strong>하고 있습니다.';
       gpsDriftBadge.textContent = `${act4.hours.toFixed(1)}시간 경과 · 오차 ${driftKm.toFixed(1)} km`;
       gpsDriftBadge.className = 'pill-metric pill-danger';
     }
@@ -479,7 +662,7 @@
   // =========================================================================
   actBtns.forEach((b, i) => b.addEventListener('click', () => goAct(i + 1)));
   btnPrev.addEventListener('click', () => { if (currentAct > 1) goAct(currentAct - 1); });
-  btnNext.addEventListener('click', () => { goAct(currentAct < 4 ? currentAct + 1 : 1); });
+  btnNext.addEventListener('click', () => { goAct(currentAct < 7 ? currentAct + 1 : 1); });
 
   // 제1막 이벤트
   s1Speed.addEventListener('input', () => {
@@ -521,7 +704,23 @@
     sound.playTick(520, 0.04);
   });
 
-  // 제3막 이벤트
+  // 제3막 이벤트 (E=mc²)
+  emcBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      emcBtns.forEach((x) => x.classList.remove('is-selected'));
+      b.classList.add('is-selected');
+      actEmc.mode = b.getAttribute('data-emc-mode');
+      resetEmc(false);
+      updateEmcCopy();
+      sound.playTick(540, 0.04);
+    });
+  });
+  emcTrigger.addEventListener('click', () => {
+    resetEmc(true);
+    sound.playTick(620, 0.04);
+  });
+
+  // 제4막 이벤트 (중력 & 중력파)
   s3Btns.forEach((b) => {
     b.addEventListener('click', () => {
       s3Btns.forEach((x) => x.classList.remove('is-selected'));
@@ -556,9 +755,9 @@
     seedAct3();
   });
 
-  // 제3막 캔버스 클릭 -> 행성 굴리기
+  // 제4막 캔버스 클릭 -> 행성 굴리기
   stageCanvas.addEventListener('pointerdown', (e) => {
-    if (currentAct !== 3) return;
+    if (currentAct !== 4) return;
     const rect = stageCanvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
@@ -580,7 +779,58 @@
     sound.playTick(540, 0.04);
   });
 
-  // 제4막 GPS 이벤트
+  // 제5막 이벤트 (광전 효과)
+  peFreq.addEventListener('input', () => {
+    actPe.freqVal = Number(peFreq.value);
+    updatePeCopy();
+  });
+  pePresetBtns.forEach((b) => {
+    b.addEventListener('click', () => {
+      const val = Number(b.getAttribute('data-pe-preset'));
+      actPe.freqVal = val;
+      peFreq.value = String(val);
+      updatePeCopy();
+      sound.playTick(val > 50 ? 780 : 340, 0.04);
+    });
+  });
+  peDimBtn.addEventListener('click', () => {
+    actPe.bright = false;
+    peDimBtn.classList.add('is-selected');
+    peBrightBtn.classList.remove('is-selected');
+    updatePeCopy();
+  });
+  peBrightBtn.addEventListener('click', () => {
+    actPe.bright = true;
+    peBrightBtn.classList.add('is-selected');
+    peDimBtn.classList.remove('is-selected');
+    updatePeCopy();
+  });
+
+  // 제6막 이벤트 (브라운 운동)
+  bmTemp.addEventListener('input', () => {
+    actBm.tempC = Number(bmTemp.value);
+    updateBmCopy();
+  });
+  bmHideBtn.addEventListener('click', () => {
+    actBm.showAtoms = false;
+    bmHideBtn.classList.add('is-selected');
+    bmXrayBtn.classList.remove('is-selected');
+    updateBmCopy();
+    sound.playTick(420, 0.04);
+  });
+  bmXrayBtn.addEventListener('click', () => {
+    actBm.showAtoms = true;
+    bmXrayBtn.classList.add('is-selected');
+    bmHideBtn.classList.remove('is-selected');
+    updateBmCopy();
+    sound.playTick(720, 0.05);
+  });
+  bmResetBtn.addEventListener('click', () => {
+    initBm();
+    sound.playTick(520, 0.04);
+  });
+
+  // 제7막 GPS 이벤트
   function setGPSCorrection(isOn) {
     act4.correctionOn = isOn;
     gpsOnBtn.classList.toggle('is-selected', isOn);
@@ -1523,6 +1773,896 @@
   }
 
   // =========================================================================
+  // 12B. 제3막 렌더링: 질량-에너지 등가 (E = mc²)
+  // =========================================================================
+  function stepEmc(dt) {
+    actEmc.phaseT += dt;
+    actEmc.flash = Math.max(0, actEmc.flash - dt * 2.2);
+
+    if (!actEmc.collided && actEmc.phaseT >= 1.35) {
+      actEmc.collided = true;
+      actEmc.reactions++;
+      actEmc.flash = actEmc.mode === 'chemical' ? 0.35 : (actEmc.mode === 'fusion' ? 0.85 : 1.0);
+      sound.playBurst(actEmc.mode === 'annihilation');
+
+      const count = actEmc.mode === 'chemical' ? 4 : (actEmc.mode === 'fusion' ? 14 : 26);
+      const baseSpeed = actEmc.mode === 'chemical' ? 75 : (actEmc.mode === 'fusion' ? 165 : 230);
+      for (let i = 0; i < count; i++) {
+        const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.25;
+        const spd = baseSpeed * (0.75 + Math.random() * 0.5);
+        actEmc.photons.push({
+          x: 0,
+          y: 0,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          size: actEmc.mode === 'chemical' ? 3 : (actEmc.mode === 'fusion' ? 4.5 : 5.5),
+          color: actEmc.mode === 'annihilation' && i % 3 === 0 ? '#ffffff' : PAL.gold,
+        });
+      }
+    }
+
+    for (let i = actEmc.photons.length - 1; i >= 0; i--) {
+      const p = actEmc.photons[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.life -= dt * 0.42;
+      if (p.life <= 0) actEmc.photons.splice(i, 1);
+    }
+
+    if (actEmc.phaseT >= 4.2) {
+      resetEmc(true);
+    }
+  }
+
+  function drawEmc() {
+    const wide = W >= 620;
+    const cx = wide ? W * 0.31 : W * 0.5;
+    const cy = wide ? H * 0.50 : H * 0.36;
+    const chamberR = wide ? Math.min(138, W * 0.22) : Math.min(96, H * 0.29);
+
+    // 반응 챔버 배경 링
+    ctx.save();
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(cx, cy, chamberR, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.arc(cx, cy, chamberR * 0.62, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 충돌 플래시 글로우
+    if (actEmc.flash > 0.01) {
+      ctx.save();
+      const fr = chamberR * (0.45 + (1 - actEmc.flash) * 0.85);
+      const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, fr);
+      grad.addColorStop(0, `rgba(255, 250, 220, ${(actEmc.flash * 0.85).toFixed(3)})`);
+      grad.addColorStop(0.45, `rgba(246, 196, 83, ${(actEmc.flash * 0.42).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(246, 196, 83, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, fr, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const prog = Math.min(1, actEmc.phaseT / 1.35);
+    const ease = 1 - Math.pow(1 - prog, 2.2);
+
+    if (!actEmc.collided) {
+      if (actEmc.mode === 'chemical') {
+        const d = chamberR * 0.72 * (1 - ease * 0.82);
+        drawGlowOrb(cx - d, cy, 11, '#94a3b8');
+        drawGlowOrb(cx + d, cy - 10, 9, PAL.cyan);
+        drawGlowOrb(cx + d, cy + 10, 9, PAL.cyan);
+        ctx.font = '700 11px "Pretendard", system-ui, sans-serif';
+        ctx.fillStyle = PAL.fg;
+        ctx.textAlign = 'center';
+        ctx.fillText('C (탄소)', cx - d, cy + 25);
+        ctx.fillText('O₂ (산소)', cx + d, cy + 28);
+      } else if (actEmc.mode === 'fusion') {
+        const d = chamberR * 0.82 * (1 - ease * 0.9);
+        const rot = prog * 1.4;
+        for (let i = 0; i < 4; i++) {
+          const ang = rot + (i * Math.PI) / 2;
+          const px = cx + Math.cos(ang) * d;
+          const py = cy + Math.sin(ang) * d;
+          drawGlowOrb(px, py, 9.5, PAL.cyan);
+          ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+          ctx.fillStyle = '#04111f';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('H', px, py + 0.5);
+        }
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+        ctx.fillStyle = PAL.cyan;
+        ctx.textAlign = 'center';
+        ctx.fillText('수소 원자핵 4개 가속 충돌 중...', cx, cy - chamberR - 10);
+      } else {
+        const d = chamberR * 0.85 * (1 - ease * 0.92);
+        drawGlowOrb(cx - d, cy, 11, PAL.cyan);
+        drawGlowOrb(cx + d, cy, 11, PAL.violet);
+        ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = PAL.cyan;
+        ctx.fillText('물질 (e⁻)', cx - d, cy + 28);
+        ctx.fillStyle = PAL.violet;
+        ctx.fillText('반물질 (e⁺)', cx + d, cy + 28);
+      }
+    } else {
+      // 충돌 후 방출된 빛(광자) 그리기
+      for (const p of actEmc.photons) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + p.x - p.vx * 0.09, cy + p.y - p.vy * 0.09);
+        ctx.lineTo(cx + p.x, cy + p.y);
+        ctx.stroke();
+        drawGlowOrb(cx + p.x, cy + p.y, p.size, p.color);
+        ctx.restore();
+      }
+
+      const afterT = actEmc.phaseT - 1.35;
+      if (actEmc.mode === 'chemical') {
+        drawGlowOrb(cx, cy, 11, '#94a3b8');
+        drawGlowOrb(cx - 15, cy, 8, PAL.cyan);
+        drawGlowOrb(cx + 15, cy, 8, PAL.cyan);
+        ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+        ctx.fillStyle = PAL.muted;
+        ctx.textAlign = 'center';
+        ctx.fillText('CO₂ 생성 · 질량 변화 거의 없음', cx, cy + 36);
+      } else if (actEmc.mode === 'fusion') {
+        // 헬륨-4 원자핵 클러스터
+        drawGlowOrb(cx - 7, cy - 5, 8.5, PAL.amber);
+        drawGlowOrb(cx + 7, cy - 5, 8.5, PAL.gold);
+        drawGlowOrb(cx - 5, cy + 7, 8.5, PAL.gold);
+        drawGlowOrb(cx + 7, cy + 6, 8.5, PAL.amber);
+        ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+        ctx.fillStyle = PAL.gold;
+        ctx.textAlign = 'center';
+        ctx.fillText('헬륨(He) 1개 + 사라진 0.7% 질량 → 태양빛!', cx, cy + 40);
+      } else {
+        // 100% 소멸 충격파 링
+        if (afterT < 1.6) {
+          ctx.save();
+          ctx.strokeStyle = PAL.gold;
+          ctx.lineWidth = 3 * (1 - afterT / 1.6);
+          ctx.globalAlpha = Math.max(0, 1 - afterT / 1.6);
+          ctx.beginPath();
+          ctx.arc(cx, cy, 14 + afterT * chamberR * 0.95, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.font = '700 13px "Pretendard", system-ui, sans-serif';
+        ctx.fillStyle = PAL.gold;
+        ctx.textAlign = 'center';
+        ctx.fillText('질량 0g 남음 → 100% 순수 빛(감마선)으로 변환!', cx, cy + 8);
+      }
+    }
+
+    // ---------- 우측(또는 하단) 에너지 환산 비교 카드 ----------
+    const info = actEmc.mode === 'chemical'
+      ? {
+          title: '석탄 연소 (화학 반응)',
+          eff: '0.00000003%',
+          effBar: 0.02,
+          energy1g: '0.00003 GJ (전구 1개 3시간)',
+          coalEq: '석탄 1 g 그대로',
+          color: PAL.muted,
+        }
+      : actEmc.mode === 'fusion'
+      ? {
+          title: '태양 중심 핵융합',
+          eff: '0.7% 질량 → 에너지',
+          effBar: 0.48,
+          energy1g: '630 GJ (100가구 1년 전력)',
+          coalEq: '석탄 21톤과 맞먹음',
+          color: PAL.amber,
+        }
+      : {
+          title: '물질·반물질 완전 소멸',
+          eff: '100% 질량 → 에너지',
+          effBar: 1.0,
+          energy1g: '90,000 GJ (90조 줄)',
+          coalEq: '석탄 3,000톤 · 서울 1시간 전력',
+          color: PAL.gold,
+        };
+
+    if (wide) {
+      const px = W * 0.57;
+      const py = 44;
+      const pw = W - px - 22;
+      const ph = H - 88;
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 18, 40, 0.88)';
+      ctx.strokeStyle = PAL.border;
+      ctx.lineWidth = 1.4;
+      rrect(px, py, pw, ph, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.cyan;
+      ctx.fillText('E = m × c²  (c = 300,000 km/s)', px + 18, py + 30);
+
+      ctx.font = '800 17px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(info.title, px + 18, py + 58);
+
+      // 질량 변환 효율 게이지
+      ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('질량 → 에너지 변환 비율', px + 18, py + 94);
+      ctx.font = '800 13px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = info.color;
+      ctx.textAlign = 'right';
+      ctx.fillText(info.eff, px + pw - 18, py + 94);
+
+      const barX = px + 18;
+      const barY = py + 106;
+      const barW = pw - 36;
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+      rrect(barX, barY, barW, 12, 6);
+      ctx.fill();
+      ctx.fillStyle = info.color;
+      rrect(barX, barY, Math.max(8, barW * info.effBar), 12, 6);
+      ctx.fill();
+
+      // 1g 기준 에너지 비교
+      ctx.textAlign = 'left';
+      ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('클립 1개(1g) 반응 시 방출 에너지', px + 18, py + 150);
+      ctx.font = '800 15px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = info.color;
+      ctx.fillText(info.energy1g, px + 18, py + 174);
+
+      ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('석탄으로 환산하면', px + 18, py + 210);
+      ctx.font = '800 15px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(info.coalEq, px + 18, py + 234);
+
+      // 하단 힌트
+      ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('빛의 속도 제곱(c² = 9경)이 곱해져 작은 질량도 막대한 에너지가 됩니다.', px + 18, py + ph - 20);
+      ctx.restore();
+    } else {
+      const py = H - 102;
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 18, 40, 0.90)';
+      ctx.strokeStyle = PAL.border;
+      ctx.lineWidth = 1.2;
+      rrect(14, py, W - 28, 86, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = info.color;
+      ctx.fillText(`${info.title} · 변환율 ${info.eff}`, 26, py + 25);
+      ctx.font = '700 13px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(`1g 에너지 = ${info.energy1g}`, 26, py + 48);
+      ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText(`환산: ${info.coalEq}`, 26, py + 70);
+      ctx.restore();
+    }
+  }
+
+  // =========================================================================
+  // 12C. 제5막 렌더링: 광전 효과 (1905 · 1921 노벨 물리학상)
+  // =========================================================================
+  function getPeGeom() {
+    const wide = W >= 600;
+    const plateX = wide ? W * 0.34 : W * 0.36;
+    const anodeX = wide ? W * 0.65 : W * 0.84;
+    const plateTop = wide ? 92 : 104;
+    const plateBot = H - 56;
+    const lampX = wide ? W * 0.10 : W * 0.10;
+    const lampY = wide ? 86 : 94;
+    return { wide, plateX, anodeX, plateTop, plateBot, lampX, lampY };
+  }
+
+  function stepPe(dt) {
+    actPe.time += dt;
+    const spec = getPeSpec(actPe.freqVal);
+    const g = getPeGeom();
+
+    // 광자 생성 (강한 빛은 더 많은 광자 알갱이를 쏨)
+    const interval = actPe.bright ? 0.11 : 0.34;
+    actPe.spawnT += dt;
+    if (actPe.spawnT >= interval) {
+      actPe.spawnT = 0;
+      const targetY = g.plateTop + 26 + Math.random() * (g.plateBot - g.plateTop - 52);
+      const dx = g.plateX - g.lampX;
+      const dy = targetY - g.lampY;
+      const len = Math.hypot(dx, dy) || 1;
+      const spd = 250;
+      actPe.photons.push({
+        x: g.lampX + (dx / len) * 24,
+        y: g.lampY + (dy / len) * 24,
+        vx: (dx / len) * spd,
+        vy: (dy / len) * spd,
+        color: spec.color,
+        ev: spec.ev,
+        ejects: spec.ejects,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    // 광자 이동 및 금속판 충돌 판정
+    for (let i = actPe.photons.length - 1; i >= 0; i--) {
+      const p = actPe.photons[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.x >= g.plateX - 6) {
+        if (p.ejects) {
+          const ke = Math.max(0.15, p.ev - actPe.thresholdEv);
+          const eSpd = 125 + Math.sqrt(ke) * 145;
+          actPe.electrons.push({
+            x: g.plateX + 8,
+            y: p.y,
+            vx: eSpd,
+            vy: (Math.random() - 0.5) * 24,
+            trail: [],
+          });
+          actPe.ejectedCount++;
+          actPe.sparks.push({ x: g.plateX + 4, y: p.y, r: 4, life: 1, color: PAL.cyan });
+          sound.playPop(640 + ke * 190, 0.035);
+        } else {
+          // 에너지 부족: 반사/소멸 스파크
+          actPe.sparks.push({ x: g.plateX - 4, y: p.y, r: 3, life: 0.7, color: p.color });
+        }
+        actPe.photons.splice(i, 1);
+      }
+    }
+
+    // 방출된 전자 이동
+    let hitsNow = 0;
+    for (let i = actPe.electrons.length - 1; i >= 0; i--) {
+      const e = actPe.electrons[i];
+      e.trail.push({ x: e.x, y: e.y });
+      if (e.trail.length > 10) e.trail.shift();
+      e.x += e.vx * dt;
+      e.y += e.vy * dt;
+      if (e.x >= g.anodeX - 6) {
+        hitsNow++;
+        actPe.sparks.push({ x: g.anodeX - 4, y: e.y, r: 5, life: 0.85, color: PAL.gold });
+        actPe.electrons.splice(i, 1);
+      }
+    }
+
+    // 스파크 업데이트
+    for (let i = actPe.sparks.length - 1; i >= 0; i--) {
+      const sp = actPe.sparks[i];
+      sp.r += dt * 32;
+      sp.life -= dt * 2.4;
+      if (sp.life <= 0) actPe.sparks.splice(i, 1);
+    }
+
+    // 광전류 부드러운 보간
+    const targetMa = spec.ejects ? (actPe.bright ? 8.4 : 2.8) : 0;
+    actPe.currentMa += (targetMa - actPe.currentMa) * Math.min(1, dt * 4.5);
+    if (!spec.ejects && actPe.electrons.length === 0 && actPe.currentMa < 0.05) actPe.currentMa = 0;
+  }
+
+  function drawPe() {
+    const spec = getPeSpec(actPe.freqVal);
+    const g = getPeGeom();
+
+    // 진공관 유리 챔버
+    ctx.save();
+    ctx.fillStyle = 'rgba(11, 20, 46, 0.56)';
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1.6;
+    rrect(g.plateX - 24, g.plateTop - 16, g.anodeX - g.plateX + 48, g.plateBot - g.plateTop + 32, 20);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // 광원 램프 & 빛 원뿔
+    ctx.save();
+    const beamGrad = ctx.createLinearGradient(g.lampX, g.lampY, g.plateX, (g.plateTop + g.plateBot) / 2);
+    beamGrad.addColorStop(0, spec.color + (actPe.bright ? '44' : '22'));
+    beamGrad.addColorStop(1, spec.color + '05');
+    ctx.fillStyle = beamGrad;
+    ctx.beginPath();
+    ctx.moveTo(g.lampX, g.lampY);
+    ctx.lineTo(g.plateX, g.plateTop + 10);
+    ctx.lineTo(g.plateX, g.plateBot - 10);
+    ctx.closePath();
+    ctx.fill();
+
+    drawGlowOrb(g.lampX, g.lampY, 13, spec.color);
+    ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+    ctx.fillStyle = spec.color;
+    ctx.textAlign = 'center';
+    ctx.fillText('광원', g.lampX, g.lampY - 24);
+    ctx.fillStyle = PAL.muted;
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillText(`${spec.nm}nm`, g.lampX, g.lampY + 28);
+    ctx.restore();
+
+    // 금속판 (음극)
+    ctx.save();
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.28)';
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    rrect(g.plateX - 8, g.plateTop, 14, g.plateBot - g.plateTop, 5);
+    ctx.fill();
+    ctx.stroke();
+
+    // 금속판 내부 속박 전자들 (미세 진동)
+    const nBound = 6;
+    for (let i = 0; i < nBound; i++) {
+      const by = g.plateTop + 20 + (i / (nBound - 1)) * (g.plateBot - g.plateTop - 40);
+      const jitter = Math.sin(actPe.time * 7 + i * 1.9) * 1.8;
+      ctx.fillStyle = PAL.cyan;
+      ctx.beginPath();
+      ctx.arc(g.plateX - 1 + jitter, by, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+    ctx.fillStyle = PAL.fg;
+    ctx.textAlign = 'center';
+    ctx.fillText('금속판 (전자 대기)', g.plateX, g.plateBot + 32);
+
+    // 양극 집진판
+    ctx.fillStyle = actPe.currentMa > 0.3 ? 'rgba(246, 196, 83, 0.35)' : 'rgba(148, 163, 184, 0.18)';
+    ctx.strokeStyle = actPe.currentMa > 0.3 ? PAL.gold : '#64748b';
+    ctx.lineWidth = 2;
+    rrect(g.anodeX - 5, g.plateTop + 10, 10, g.plateBot - g.plateTop - 20, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = actPe.currentMa > 0.3 ? PAL.gold : PAL.muted;
+    ctx.fillText('양극 (전류 수신)', g.anodeX, g.plateBot + 32);
+    ctx.restore();
+
+    // 광자 알갱이 그리기
+    for (const p of actPe.photons) {
+      drawGlowOrb(p.x, p.y, 4.5, p.color);
+    }
+
+    // 스파크 그리기
+    for (const sp of actPe.sparks) {
+      ctx.save();
+      ctx.strokeStyle = sp.color;
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 방출된 전자 그리기
+    for (const e of actPe.electrons) {
+      if (e.trail.length > 1) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(e.trail[0].x, e.trail[0].y);
+        for (let i = 1; i < e.trail.length; i++) ctx.lineTo(e.trail[i].x, e.trail[i].y);
+        ctx.stroke();
+        ctx.restore();
+      }
+      drawGlowOrb(e.x, e.y, 5, PAL.cyan);
+    }
+
+    // 상태 말풍선
+    const midX = (g.plateX + g.anodeX) / 2;
+    if (!spec.ejects) {
+      drawGlassBubble(midX, g.plateTop + 32, `광자 에너지 부족 (${spec.ev.toFixed(2)} < 2.30 eV) · 전자 0개`, PAL.red);
+    } else {
+      drawGlassBubble(midX, g.plateTop + 32, '광자 1개 → 전자 1개 튕겨냄! 전류 흐름', PAL.green);
+    }
+
+    // ---------- 우측 전류계 & 전구 패널 (데스크톱) / 상단 요약 (모바일) ----------
+    if (g.wide) {
+      const px = W * 0.72;
+      const py = 54;
+      const pw = W - px - 20;
+      const ph = H - 108;
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 18, 40, 0.88)';
+      ctx.strokeStyle = PAL.border;
+      ctx.lineWidth = 1.4;
+      rrect(px, py, pw, ph, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      // 전구 아이콘 (전류가 흐르면 점등!)
+      const bx = px + pw / 2;
+      const by = py + 58;
+      const lit = Math.min(1, actPe.currentMa / 5);
+      if (lit > 0.05) {
+        const glow = ctx.createRadialGradient(bx, by, 4, bx, by, 44);
+        glow.addColorStop(0, `rgba(246, 196, 83, ${(lit * 0.85).toFixed(3)})`);
+        glow.addColorStop(1, 'rgba(246, 196, 83, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(bx, by, 44, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = lit > 0.1 ? PAL.gold : 'rgba(148, 163, 184, 0.18)';
+      ctx.strokeStyle = lit > 0.1 ? '#fef08a' : '#64748b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(bx, by, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#475569';
+      rrect(bx - 8, by + 17, 16, 8, 3);
+      ctx.fill();
+
+      ctx.textAlign = 'center';
+      ctx.font = '700 13px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = lit > 0.1 ? PAL.gold : PAL.muted;
+      ctx.fillText(lit > 0.1 ? '전구 켜짐 (광전류 ON)' : '전구 꺼짐 (전류 0 mA)', bx, by + 46);
+
+      // 에너지 바 (광자 에너지 vs 문턱 2.3eV)
+      const barX = px + 16;
+      const barW = pw - 32;
+      const barY = py + 150;
+      ctx.textAlign = 'left';
+      ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('광자 1개 에너지', barX, barY - 8);
+      ctx.textAlign = 'right';
+      ctx.font = '800 12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = spec.color;
+      ctx.fillText(`${spec.ev.toFixed(2)} eV`, barX + barW, barY - 8);
+
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.16)';
+      rrect(barX, barY, barW, 12, 6);
+      ctx.fill();
+      const fillFrac = Math.min(1, spec.ev / 4.0);
+      ctx.fillStyle = spec.color;
+      rrect(barX, barY, Math.max(6, barW * fillFrac), 12, 6);
+      ctx.fill();
+
+      // 문턱선 표시 (2.3 / 4.0)
+      const thX = barX + barW * (actPe.thresholdEv / 4.0);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(thX, barY - 4);
+      ctx.lineTo(thX, barY + 16);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.font = '600 10.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText('문턱 2.3eV', thX, barY + 29);
+
+      // 전류 수치
+      ctx.textAlign = 'left';
+      ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('측정 광전류', barX, py + ph - 44);
+      ctx.font = '800 20px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = actPe.currentMa > 0.2 ? PAL.green : PAL.muted;
+      ctx.fillText(`${actPe.currentMa.toFixed(1)} mA`, barX, py + ph - 18);
+      ctx.restore();
+    } else {
+      // 모바일 상단 텔레메트리
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = actPe.currentMa > 0.2 ? PAL.green : PAL.muted;
+      ctx.fillText(`광전류 ${actPe.currentMa.toFixed(1)} mA · 문턱 2.3eV`, W - 16, 28);
+    }
+  }
+
+  // =========================================================================
+  // 12D. 제6막 렌더링: 브라운 운동 (1905 · 보이지 않는 원자의 증명)
+  // =========================================================================
+  function getBmGeom() {
+    const wide = W >= 620;
+    const mx = wide ? W * 0.36 : W * 0.5;
+    const my = wide ? H * 0.50 : H * 0.48;
+    const mr = wide ? Math.min(H * 0.43, W * 0.26) : Math.min(H * 0.38, W * 0.42);
+    return { wide, mx, my, mr };
+  }
+
+  function initBm() {
+    const g = getBmGeom();
+    actBm.pollen = { x: g.mx, y: g.my, vx: 0, vy: 0, r: 20 };
+    actBm.startX = g.mx;
+    actBm.startY = g.my;
+    actBm.trail = [{ x: g.mx, y: g.my }];
+    actBm.impacts = [];
+    actBm.hits = 0;
+    actBm.atoms = [];
+
+    const count = 108;
+    for (let i = 0; i < count; i++) {
+      let ax, ay;
+      for (let tries = 0; tries < 20; tries++) {
+        const rr = Math.sqrt(Math.random()) * (g.mr - 8);
+        const aa = Math.random() * Math.PI * 2;
+        ax = g.mx + Math.cos(aa) * rr;
+        ay = g.my + Math.sin(aa) * rr;
+        if (Math.hypot(ax - g.mx, ay - g.my) > actBm.pollen.r + 8) break;
+      }
+      const dir = Math.random() * Math.PI * 2;
+      const spd = 0.65 + Math.random() * 0.75;
+      actBm.atoms.push({
+        x: ax,
+        y: ay,
+        vx: Math.cos(dir) * spd,
+        vy: Math.sin(dir) * spd,
+        r: 2.8,
+      });
+    }
+    actBm.initialized = true;
+  }
+
+  function stepBm(dt) {
+    if (!actBm.initialized) initBm();
+    const g = getBmGeom();
+    const p = actBm.pollen;
+
+    // 온도에 비례한 분자 평균 속력 스케일 (5°C ~ 95°C)
+    const speedScale = 58 + (actBm.tempC - 5) * 2.15;
+
+    for (let i = 0; i < actBm.atoms.length; i++) {
+      const a = actBm.atoms[i];
+      a.x += a.vx * speedScale * dt;
+      a.y += a.vy * speedScale * dt;
+
+      // 현미경 원형 경계 반사
+      const dxC = a.x - g.mx;
+      const dyC = a.y - g.my;
+      const distC = Math.hypot(dxC, dyC);
+      if (distC > g.mr - a.r) {
+        const nx = dxC / (distC || 1);
+        const ny = dyC / (distC || 1);
+        a.x = g.mx + nx * (g.mr - a.r);
+        a.y = g.my + ny * (g.mr - a.r);
+        const dot = a.vx * nx + a.vy * ny;
+        if (dot > 0) {
+          a.vx -= 2 * dot * nx;
+          a.vy -= 2 * dot * ny;
+        }
+      }
+
+      // 물 분자 <-> 꽃가루 탄성 충돌
+      const dx = a.x - p.x;
+      const dy = a.y - p.y;
+      const dist = Math.hypot(dx, dy);
+      const minD = p.r + a.r;
+      if (dist < minD && dist > 0.001) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        // 겹침 해소
+        a.x = p.x + nx * minD;
+        a.y = p.y + ny * minD;
+
+        const rvx = a.vx * speedScale - p.vx;
+        const rvy = a.vy * speedScale - p.vy;
+        const relDot = rvx * nx + rvy * ny;
+        if (relDot < 0) {
+          // 반사 & 꽃가루에 운동량 전달
+          const impulse = -relDot * 0.14;
+          p.vx -= nx * impulse;
+          p.vy -= ny * impulse;
+          a.vx -= (2 * (a.vx * nx + a.vy * ny)) * nx;
+          a.vy -= (2 * (a.vx * nx + a.vy * ny)) * ny;
+
+          actBm.hits++;
+          actBm.impacts.push({
+            x: p.x + nx * p.r,
+            y: p.y + ny * p.r,
+            life: 1,
+          });
+          if (actBm.impacts.length > 20) actBm.impacts.shift();
+          if (impulse > 16) sound.playPop(360 + Math.random() * 180, 0.025);
+        }
+      }
+    }
+
+    // 꽃가루 이동 & 물의 점성 저항
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    const damp = Math.exp(-3.4 * dt);
+    p.vx *= damp;
+    p.vy *= damp;
+
+    // 꽃가루 원형 경계 안쪽 유지
+    const pdx = p.x - g.mx;
+    const pdy = p.y - g.my;
+    const pDist = Math.hypot(pdx, pdy);
+    if (pDist > g.mr - p.r - 4) {
+      const nx = pdx / (pDist || 1);
+      const ny = pdy / (pDist || 1);
+      p.x = g.mx + nx * (g.mr - p.r - 4);
+      p.y = g.my + ny * (g.mr - p.r - 4);
+      p.vx = -p.vx * 0.6;
+      p.vy = -p.vy * 0.6;
+    }
+
+    // 무작위 보행 궤적 기록
+    const last = actBm.trail[actBm.trail.length - 1];
+    if (!last || Math.hypot(p.x - last.x, p.y - last.y) > 1.6) {
+      actBm.trail.push({ x: p.x, y: p.y });
+      if (actBm.trail.length > 360) actBm.trail.shift();
+    }
+
+    for (let i = actBm.impacts.length - 1; i >= 0; i--) {
+      actBm.impacts[i].life -= dt * 3.2;
+      if (actBm.impacts[i].life <= 0) actBm.impacts.splice(i, 1);
+    }
+  }
+
+  function drawBm() {
+    if (!actBm.initialized) initBm();
+    const g = getBmGeom();
+    const p = actBm.pollen;
+
+    // 현미경 렌즈 원형 시야
+    ctx.save();
+    const lensGrad = ctx.createRadialGradient(g.mx, g.my, g.mr * 0.1, g.mx, g.my, g.mr);
+    lensGrad.addColorStop(0, actBm.showAtoms ? 'rgba(14, 34, 68, 0.92)' : 'rgba(10, 22, 46, 0.92)');
+    lensGrad.addColorStop(1, 'rgba(4, 9, 22, 0.98)');
+    ctx.fillStyle = lensGrad;
+    ctx.beginPath();
+    ctx.arc(g.mx, g.my, g.mr, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 원형 클리핑
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(g.mx, g.my, g.mr - 1, 0, Math.PI * 2);
+    ctx.clip();
+
+    // 현미경 십자 눈금선
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(g.mx - g.mr, g.my); ctx.lineTo(g.mx + g.mr, g.my);
+    ctx.moveTo(g.mx, g.my - g.mr); ctx.lineTo(g.mx, g.my + g.mr);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(g.mx, g.my, g.mr * 0.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 시작점 마커
+    ctx.strokeStyle = 'rgba(246, 196, 83, 0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(actBm.startX, actBm.startY, 4.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 물 분자 (투시 모드 ON일 때만 선명하게 표시)
+    if (actBm.showAtoms) {
+      for (let i = 0; i < actBm.atoms.length; i++) {
+        const a = actBm.atoms[i];
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 무작위 보행 궤적
+    if (actBm.trail.length > 1) {
+      ctx.save();
+      ctx.strokeStyle = PAL.gold;
+      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.75;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(actBm.trail[0].x, actBm.trail[0].y);
+      for (let i = 1; i < actBm.trail.length; i++) ctx.lineTo(actBm.trail[i].x, actBm.trail[i].y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 분자 충돌 스파크 (투시 ON: 황금 충격점, 투시 OFF: 미세한 물결)
+    for (const imp of actBm.impacts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, imp.life * (actBm.showAtoms ? 0.9 : 0.35));
+      ctx.strokeStyle = actBm.showAtoms ? PAL.cyan : 'rgba(246, 196, 83, 0.6)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(imp.x, imp.y, 4 + (1 - imp.life) * 10, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 꽃가루 입자 본체
+    drawGlowOrb(p.x, p.y, p.r, PAL.gold);
+    ctx.font = '700 11px "Pretendard", system-ui, sans-serif';
+    ctx.fillStyle = '#1c1102';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('꽃가루', p.x, p.y + 0.5);
+    ctx.textBaseline = 'alphabetic';
+
+    ctx.restore(); // 원형 클리핑 해제
+
+    // 현미경 테두리 링
+    ctx.strokeStyle = actBm.showAtoms ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(g.mx, g.my, g.mr, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    const distUm = (Math.hypot(p.x - actBm.startX, p.y - actBm.startY) * 0.12).toFixed(1);
+
+    // 우측 현미경 계측 패널 (데스크톱)
+    if (g.wide) {
+      const px = W * 0.64;
+      const py = 54;
+      const pw = W - px - 22;
+      const ph = H - 108;
+      ctx.save();
+      ctx.fillStyle = 'rgba(10, 18, 40, 0.88)';
+      ctx.strokeStyle = PAL.border;
+      ctx.lineWidth = 1.4;
+      rrect(px, py, pw, ph, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = actBm.showAtoms ? PAL.cyan : PAL.gold;
+      ctx.fillText(actBm.showAtoms ? 'MODE: WATER MOLECULES X-RAY' : 'MODE: OPTICAL MICROSCOPE', px + 18, py + 30);
+
+      ctx.font = '800 16px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(actBm.showAtoms ? '보이지 않는 물 분자 투시 중' : '일반 광학 현미경 시야', px + 18, py + 58);
+
+      ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('물 분자 누적 충돌 횟수', px + 18, py + 102);
+      ctx.font = '800 22px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.cyan;
+      ctx.fillText(`${actBm.hits.toLocaleString()} 회`, px + 18, py + 128);
+
+      ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText('시작점으로부터 확산 거리', px + 18, py + 168);
+      ctx.font = '800 20px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.gold;
+      ctx.fillText(`${distUm} μm`, px + 18, py + 194);
+
+      ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText(
+        actBm.showAtoms
+          ? '온도가 높을수록 분자 충격이 강해져 더 빨리 확산됩니다.'
+          : '물 분자 투시를 켜면 떨림의 진짜 원인이 드러납니다.',
+        px + 18,
+        py + ph - 20
+      );
+      ctx.restore();
+    } else {
+      ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.cyan;
+      ctx.textAlign = 'left';
+      ctx.fillText(`충돌 ${actBm.hits}회`, 16, 28);
+      ctx.fillStyle = PAL.gold;
+      ctx.textAlign = 'right';
+      ctx.fillText(`확산 ${distUm} μm`, W - 16, 28);
+    }
+  }
+
+  // =========================================================================
   // 13. 리사이즈 & 메인 애니메이션 루프
   // =========================================================================
   function resizeStage() {
@@ -1534,6 +2674,7 @@
     stageCanvas.height = Math.floor(H * dpr);
     stageCanvas.style.height = H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (actBm.initialized) initBm();
   }
 
   if (typeof ResizeObserver !== 'undefined') {
@@ -1559,8 +2700,17 @@
       stepAct2(dt);
       drawAct2();
     } else if (currentAct === 3) {
+      stepEmc(dt);
+      drawEmc();
+    } else if (currentAct === 4) {
       stepAct3(dt);
       drawAct3();
+    } else if (currentAct === 5) {
+      stepPe(dt);
+      drawPe();
+    } else if (currentAct === 6) {
+      stepBm(dt);
+      drawBm();
     } else {
       stepAct4(dt);
       drawAct4();
@@ -1573,6 +2723,7 @@
   initStars();
   resizeStage();
   seedAct3();
+  initBm();
   goAct(1);
   requestAnimationFrame(tick);
 })();

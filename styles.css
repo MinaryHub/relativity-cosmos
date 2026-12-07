@@ -99,13 +99,18 @@ body {
 .act-nav {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   padding: 3px;
   border-radius: 999px;
   background: rgba(15, 23, 48, 0.85);
   border: 1px solid var(--border-subtle);
   overflow-x: auto;
+  scrollbar-width: none;
   max-width: 100%;
+}
+
+.act-nav::-webkit-scrollbar {
+  display: none;
 }
 
 .act-tab {
@@ -115,7 +120,7 @@ body {
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 600;
-  padding: 6px 12px;
+  padding: 6px 10px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -263,6 +268,36 @@ body {
   cursor: pointer;
 }
 
+.range-spectrum {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 7px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 20%, #eab308 38%, #22c55e 56%, #38bdf8 74%, #6366f1 88%, #a855f7 100%);
+  outline: none;
+}
+
+.range-spectrum::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #050814;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
+.range-spectrum::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid #050814;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+  cursor: pointer;
+}
+
 .pill-metric {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 12px;
@@ -403,6 +438,12 @@ body {
 .seg-btn.seg-danger.is-selected {
   background: var(--accent-red);
   color: #240606;
+  font-weight: 700;
+}
+
+.seg-btn.seg-cyan.is-selected {
+  background: var(--accent-cyan);
+  color: #04111f;
   font-weight: 700;
 }
 
