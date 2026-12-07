@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>빛에서 시작된 우주 — 상대성 이론 인터랙티브 전시</title>
+  <meta name="description" content="수식 없이 4단계 인터랙티브 시뮬레이션으로 체험하는 아인슈타인의 상대성 이론: 빛시계, 동시성, 블랙홀과 중력파, 그리고 내 손안의 GPS까지." />
+  <meta property="og:title" content="빛에서 시작된 우주 — 상대성 이론 인터랙티브 전시" />
+  <meta property="og:description" content="빛의 속도는 절대 변하지 않는다. 단 하나의 발견이 시간, 공간, 중력, 그리고 오늘의 GPS를 어떻게 바꿨는지 직접 체험해 보세요." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#050814" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b1a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23050814' stroke='%23fb923c' stroke-width='3'/%3E%3Ccircle cx='49' cy='19' r='3.5' fill='%23f6c453'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- 은은한 천문관 배경 별빛 캔버스 -->
+  <canvas id="bg-stars" aria-hidden="true"></canvas>
+
+  <div class="shell">
+    <!-- 상단 전시 헤더 & 4막 네비게이션 -->
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span class="brand-label">COSMOS EXHIBIT · 1905–1915</span>
+        </div>
+
+        <div class="header-actions">
+          <nav class="act-nav" role="tablist" aria-label="전시 막 선택">
+            <button id="act-btn-1" class="act-tab is-active" type="button" role="tab" aria-selected="true">1. 시간</button>
+            <button id="act-btn-2" class="act-tab" type="button" role="tab" aria-selected="false">2. 동시</button>
+            <button id="act-btn-3" class="act-tab" type="button" role="tab" aria-selected="false">3. 중력</button>
+            <button id="act-btn-4" class="act-tab" type="button" role="tab" aria-selected="false">4. 증명</button>
+          </nav>
+
+          <button id="btn-sound" class="sound-btn" type="button" aria-pressed="false" title="시계·중력파 사운드 켜기/끄기">
+            <span class="sound-icon" aria-hidden="true">♪</span>
+            <span id="sound-label">소리 꺼짐</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 서사 배지 + 큰 질문 헤드라인 -->
+      <div class="hero-copy">
+        <p id="act-kicker" class="act-kicker">제1막 · 300년 상식의 붕괴</p>
+        <h1 id="act-title" class="act-title">빨리 달리면 왜 내 시간만 느리게 흐를까?</h1>
+        <p id="act-subtitle" class="act-subtitle">
+          우주에서 유일하게 변하지 않는 단 하나의 기준은 시간이 아니라 <strong>빛의 속도</strong>입니다.
+        </p>
+      </div>
+    </header>
+
+    <!-- 메인 천문관 스테이지 카드 -->
+    <main class="stage-card">
+      <div id="stage-wrap" class="stage-wrap">
+        <canvas id="stage"></canvas>
+      </div>
+
+      <!-- 막별 핵심 컨트롤 바 (1화면 = 1핵심 조작) -->
+      <div class="controls-bar">
+        <!-- 제1막 컨트롤: 탐사선 속도 슬라이더 -->
+        <div id="ctrl-1" class="ctrl-panel">
+          <div class="slider-group">
+            <label for="s1-speed" class="ctrl-label">탐사선 속도</label>
+            <input id="s1-speed" class="range-input" type="range" min="0" max="92" value="78" step="1" />
+            <span id="s1-badge" class="pill-metric">빛 속도의 78%</span>
+          </div>
+          <div class="btn-group">
+            <button id="s1-stop" type="button" class="chip-btn">멈춤 비교</button>
+            <button id="s1-half" type="button" class="chip-btn">시간 절반 (87%)</button>
+            <button id="s1-max" type="button" class="chip-btn">극한 (92%)</button>
+            <button id="s1-reset" type="button" class="ghost-btn">리셋</button>
+          </div>
+        </div>
+
+        <!-- 제2막 컨트롤: 열차 속도 & 빛 재발사 -->
+        <div id="ctrl-2" class="ctrl-panel is-hidden">
+          <div class="btn-group">
+            <span class="ctrl-label">우주 열차 상태</span>
+            <button type="button" data-s2-v="0" class="chip-btn s2-v-btn">멈춘 열차</button>
+            <button type="button" data-s2-v="0.46" class="chip-btn s2-v-btn is-selected">달리는 열차</button>
+            <button type="button" data-s2-v="0.72" class="chip-btn s2-v-btn">초고속 열차</button>
+          </div>
+          <button id="s2-replay" type="button" class="primary-btn">양쪽 빛 다시 켜기</button>
+        </div>
+
+        <!-- 제3막 컨트롤: 천체 올리기 + 블랙홀 충돌 중력파 -->
+        <div id="ctrl-3" class="ctrl-panel is-hidden">
+          <div class="btn-group">
+            <span class="ctrl-label">시공간 위에 올리기</span>
+            <button type="button" data-s3-mode="empty" class="chip-btn s3-m-btn">텅 빈 우주</button>
+            <button type="button" data-s3-mode="sun" class="chip-btn s3-m-btn">태양</button>
+            <button type="button" data-s3-mode="blackhole" class="chip-btn s3-m-btn is-selected">블랙홀</button>
+            <button type="button" data-s3-mode="merger" class="chip-btn chip-accent s3-m-btn">블랙홀 2개 충돌 (중력파)</button>
+          </div>
+          <div class="btn-group">
+            <span class="ctrl-hint">화면을 클릭해 행성을 굴려보세요</span>
+            <button id="s3-reset" type="button" class="ghost-btn">초기화</button>
+          </div>
+        </div>
+
+        <!-- 제4막 컨트롤: GPS 상대성 보정 ON/OFF 스위치 -->
+        <div id="ctrl-4" class="ctrl-panel is-hidden">
+          <div class="gps-toggle-wrap">
+            <span class="ctrl-label">위성 시계 상대성 보정 (+38μs/일)</span>
+            <div class="segmented" role="group" aria-label="GPS 상대성 보정">
+              <button id="gps-on" type="button" class="seg-btn is-selected">보정 켜짐 (현실)</button>
+              <button id="gps-off" type="button" class="seg-btn seg-danger">보정 끄기 (실험!)</button>
+            </div>
+          </div>
+          <div class="btn-group">
+            <span id="gps-drift-badge" class="pill-metric pill-ok">오차 3m · 정상 주행</span>
+            <button id="gps-reset" type="button" class="ghost-btn">시간 리셋</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 제4막 전용: 인류가 검증한 100년의 증명 연표 -->
+      <div id="proof-strip" class="proof-strip is-hidden" aria-label="상대성 이론 관측 증명 연표">
+        <div class="proof-item">
+          <span class="proof-year">1919</span>
+          <strong>개기일식 별빛 굴절</strong>
+          <p>태양 옆을 지난 별빛이 실제로 휘는 현상을 최초 관측</p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-year">1978</span>
+          <strong>GPS 위성 보정</strong>
+          <p>매일 38μs 시간 지연을 보정해 오늘의 내비게이션 구현</p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-year">2015</span>
+          <strong>중력파(LIGO) 수신</strong>
+          <p>13억 광년 밖 블랙홀 충돌이 만든 시공간의 잔물결 포착</p>
+        </div>
+        <div class="proof-item">
+          <span class="proof-year">2019</span>
+          <strong>블랙홀 그림자 촬영</strong>
+          <p>인류 최초로 사건의 지평선 주변 빛의 고리를 직접 촬영</p>
+        </div>
+      </div>
+    </main>
+
+    <!-- 하단 핵심 직관 카드 + 다음 막 이동 -->
+    <footer class="bottom-bar">
+      <div class="insight-box">
+        <span class="insight-mark" aria-hidden="true">✦</span>
+        <p id="insight-text" class="insight-text">
+          탐사선이 앞으로 날면 내부의 빛 공이 <strong>대각선으로 더 긴 거리</strong>를 이동해야 합니다. 빛의 속도는 늘 같으므로 한 번 왕복하는 데 시간이 더 걸리고, 그 결과 <strong>탐사선의 시간 자체가 느리게 흐릅니다.</strong>
+        </p>
+      </div>
+
+      <div class="step-controls">
+        <button id="btn-prev" type="button" class="nav-btn" disabled>← 이전 막</button>
+        <button id="btn-next" type="button" class="primary-btn nav-next">제2막: 사라진 '동시' →</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
