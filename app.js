@@ -40,6 +40,146 @@
 
   const btnSound = document.getElementById('btn-sound');
   const soundLabel = document.getElementById('sound-label');
+  const btnLang = document.getElementById('btn-lang');
+  const langLabel = document.getElementById('lang-label');
+
+  // =========================================================================
+  // 1B. 한영 전환 (기본: 영어 'en', 선택: 한국어 'ko')
+  // =========================================================================
+  let currentLang = 'en';
+  try {
+    const saved = window.localStorage && localStorage.getItem('einstein_lang');
+    if (saved === 'ko' || saved === 'en') currentLang = saved;
+  } catch (_) {}
+
+  const L = (en, ko) => (currentLang === 'ko' ? ko : en);
+
+  const I18N_STATIC = {
+    en: {
+      pageTitle: 'Universe Born from Light — Einstein Physics Interactive Exhibit',
+      tab1: '1. Time',
+      tab2: '2. Now',
+      tab3: '3. E=mc²',
+      tab4: '4. Gravity',
+      tab5: '5. Photons',
+      tab6: '6. Atoms',
+      tab7: '7. Proof',
+      s1Label: 'Ship Speed',
+      s1Stop: 'Stop',
+      s1Half: 'Half Time (87%)',
+      s1Max: 'Extreme (92%)',
+      reset: 'Reset',
+      s2Label: 'Space Train',
+      s2Stop: 'Stopped',
+      s2Move: 'Moving',
+      s2Fast: 'Hyper-speed',
+      s2Replay: 'Fire Both Lights Again',
+      emcLabel: 'Conversion Mode',
+      emcChem: 'Coal Burning (Chem)',
+      emcFusion: 'Solar Fusion (0.7%)',
+      emcAnn: 'Matter–Antimatter (100%)',
+      emcTrigger: 'Trigger Reaction',
+      s3Label: 'Place on Spacetime',
+      s3Empty: 'Empty Space',
+      s3Sun: 'Sun',
+      s3BH: 'Black Hole',
+      s3Merger: 'Binary Merger (Waves)',
+      s3Hint: 'Click stage to launch planets',
+      peLabel: 'Light Color (Energy)',
+      peRed: 'Red (Fail)',
+      peBlue: 'Blue (Eject!)',
+      peUV: 'UV',
+      peDim: 'Dim',
+      peBright: 'Bright',
+      bmLabel: 'Water Temp',
+      bmHide: 'Microscope View',
+      bmXray: 'Water Molecules (Atoms!)',
+      bmReset: 'Reset Trail',
+      gpsLabel: 'Satellite Clock Correction (+38μs/day)',
+      gpsOn: 'Correction ON (Real)',
+      gpsOff: 'Correction OFF (Test!)',
+      gpsReset: 'Reset Time',
+      p1t: 'Photoelectric Effect (Nobel)',
+      p1d: 'Core principle behind solar panels and smartphone camera sensors',
+      p2t: 'Atoms Proven Real',
+      p2d: "Jean Perrin's experiments confirmed Einstein's Brownian motion formula",
+      p3t: 'Stimulated Emission → Laser',
+      p3d: 'Predicted light amplification that powers lasers & fiber optics',
+      p4t: 'Eclipse Starlight Bending',
+      p4d: 'First observation of starlight curving as it passed the Sun',
+      p5t: 'E = mc² & Nuclear Energy',
+      p5d: 'Explained solar fusion and enabled PET cancer scans & nuclear power',
+      p6t: 'GPS Satellite Correction',
+      p6d: 'Daily 38μs relativistic offset makes modern navigation accurate',
+      p7t: 'Gravitational Waves (LIGO)',
+      p7d: 'Captured spacetime ripples from black holes colliding 1.3B ly away',
+      p8t: 'Black Hole Shadow Imaged',
+      p8d: "Humanity's first direct image of the glowing ring around an event horizon",
+      prev: '← Prev Act',
+    },
+    ko: {
+      pageTitle: '빛에서 시작된 우주 — 아인슈타인 물리학 인터랙티브 전시',
+      tab1: '1. 시간',
+      tab2: '2. 동시',
+      tab3: '3. E=mc²',
+      tab4: '4. 중력',
+      tab5: '5. 광전효과',
+      tab6: '6. 브라운운동',
+      tab7: '7. 증명',
+      s1Label: '탐사선 속도',
+      s1Stop: '멈춤 비교',
+      s1Half: '시간 절반 (87%)',
+      s1Max: '극한 (92%)',
+      reset: '리셋',
+      s2Label: '우주 열차 상태',
+      s2Stop: '멈춘 열차',
+      s2Move: '달리는 열차',
+      s2Fast: '초고속 열차',
+      s2Replay: '양쪽 빛 다시 켜기',
+      emcLabel: '에너지 변환 방식',
+      emcChem: '석탄 연소 (화학)',
+      emcFusion: '태양 핵융합 (0.7%)',
+      emcAnn: '물질·반물질 (100%)',
+      emcTrigger: '반응 다시 일으키기',
+      s3Label: '시공간 위에 올리기',
+      s3Empty: '텅 빈 우주',
+      s3Sun: '태양',
+      s3BH: '블랙홀',
+      s3Merger: '블랙홀 2개 충돌 (중력파)',
+      s3Hint: '화면을 클릭해 행성을 굴려보세요',
+      peLabel: '빛의 색상 (에너지)',
+      peRed: '빨강 (실패)',
+      peBlue: '파랑 (방출!)',
+      peUV: '자외선',
+      peDim: '약한 빛',
+      peBright: '강한 빛',
+      bmLabel: '물 온도',
+      bmHide: '현미경 시야',
+      bmXray: '물 분자 투시 (원자!)',
+      bmReset: '궤적 리셋',
+      gpsLabel: '위성 시계 상대성 보정 (+38μs/일)',
+      gpsOn: '보정 켜짐 (현실)',
+      gpsOff: '보정 끄기 (실험!)',
+      gpsReset: '시간 리셋',
+      p1t: '광전 효과 (노벨상)',
+      p1d: '태양광 패널과 스마트폰 카메라 이미지 센서의 핵심 원리',
+      p2t: '원자의 실재 확정',
+      p2d: '장 페랭이 브라운 운동 예측을 실험으로 입증해 원자론 확립',
+      p3t: '유도 방출 → 레이저',
+      p3d: '아인슈타인이 예언한 빛의 증폭이 광통신·레이저 기술로 탄생',
+      p4t: '개기일식 별빛 굴절',
+      p4d: '태양 옆을 지난 별빛이 실제로 휘는 현상을 최초 관측',
+      p5t: 'E = mc² & 핵에너지',
+      p5d: '태양의 핵융합 원리 해명 및 PET 암 진단·원자력에 응용',
+      p6t: 'GPS 위성 보정',
+      p6d: '매일 38μs 시간 지연을 보정해 오늘의 내비게이션 구현',
+      p7t: '중력파(LIGO) 수신',
+      p7d: '13억 광년 밖 블랙홀 충돌이 만든 시공간의 잔물결 포착',
+      p8t: '블랙홀 그림자 촬영',
+      p8d: '인류 최초로 사건의 지평선 주변 빛의 고리를 직접 촬영',
+      prev: '← 이전 막',
+    },
+  };
 
   // 제1막 컨트롤 (시간 지연)
   const s1Speed = document.getElementById('s1-speed');
@@ -134,7 +274,7 @@
       }
       btnSound.classList.toggle('is-on', this.enabled);
       btnSound.setAttribute('aria-pressed', String(this.enabled));
-      soundLabel.textContent = this.enabled ? '소리 켜짐' : '소리 꺼짐';
+      soundLabel.textContent = this.enabled ? L('Sound On', '소리 켜짐') : L('Sound Off', '소리 꺼짐');
     },
     playTick(freq = 660, vol = 0.06) {
       if (!this.enabled || !this.ctx) return;
@@ -447,8 +587,52 @@
   };
 
   // =========================================================================
-  // 7. 막 전환 & 서사 카피 업데이트
+  // 7. 언어 전환 & 막 전환 & 서사 카피 업데이트
   // =========================================================================
+  function updateNextBtnLabel(n) {
+    if (n === 1) btnNext.textContent = L("Act 2: Relativity of 'Now' →", "제2막: 사라진 '동시' →");
+    else if (n === 2) btnNext.textContent = L('Act 3: Mass & Energy (E=mc²) →', '제3막: 질량과 에너지 (E=mc²) →');
+    else if (n === 3) btnNext.textContent = L('Act 4: Curved Spacetime & Waves →', '제4막: 휘어진 우주와 중력파 →');
+    else if (n === 4) btnNext.textContent = L('Act 5: Light Quanta (Photoelectric) →', '제5막: 빛의 알갱이 (광전효과) →');
+    else if (n === 5) btnNext.textContent = L('Act 6: Proof of Atoms (Brownian) →', '제6막: 원자의 증명 (브라운운동) →');
+    else if (n === 6) btnNext.textContent = L('Act 7: GPS in Your Pocket →', '제7막: 내 손안의 GPS 증명 →');
+    else btnNext.textContent = L('Replay from Act 1 ↺', '제1막부터 다시 체험 ↺');
+  }
+
+  function applyLanguage(lang) {
+    currentLang = lang === 'ko' ? 'ko' : 'en';
+    try {
+      if (window.localStorage) localStorage.setItem('einstein_lang', currentLang);
+    } catch (_) {}
+
+    const dict = I18N_STATIC[currentLang];
+    document.documentElement.lang = currentLang;
+    document.title = dict.pageTitle;
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (dict[key] !== undefined) el.textContent = dict[key];
+    });
+
+    langLabel.textContent = currentLang === 'en' ? '한국어' : 'EN';
+    btnLang.title = currentLang === 'en' ? '한국어로 전환' : 'Switch to English';
+    soundLabel.textContent = sound.enabled ? L('Sound On', '소리 켜짐') : L('Sound Off', '소리 꺼짐');
+    updateNextBtnLabel(currentAct);
+
+    updateAct1Copy();
+    updateAct2Copy();
+    updateEmcCopy();
+    updateAct3Copy();
+    updatePeCopy();
+    updateBmCopy();
+    updateAct4Copy();
+  }
+
+  btnLang.addEventListener('click', () => {
+    applyLanguage(currentLang === 'en' ? 'ko' : 'en');
+    sound.playTick(600, 0.04);
+  });
+
   function goAct(n) {
     currentAct = n;
     actBtns.forEach((b, idx) => {
@@ -461,31 +645,25 @@
 
     btnPrev.disabled = n === 1;
     stageCanvas.style.cursor = n === 4 ? 'pointer' : 'default';
+    updateNextBtnLabel(n);
 
     if (n === 1) {
-      btnNext.textContent = "제2막: 사라진 '동시' →";
       updateAct1Copy();
     } else if (n === 2) {
-      btnNext.textContent = '제3막: 질량과 에너지 (E=mc²) →';
       resetAct2();
       updateAct2Copy();
     } else if (n === 3) {
-      btnNext.textContent = '제4막: 휘어진 우주와 중력파 →';
       resetEmc(false);
       updateEmcCopy();
     } else if (n === 4) {
-      btnNext.textContent = '제5막: 빛의 알갱이 (광전효과) →';
       if (act3.marbles.length === 0) seedAct3();
       updateAct3Copy();
     } else if (n === 5) {
-      btnNext.textContent = '제6막: 원자의 증명 (브라운운동) →';
       updatePeCopy();
     } else if (n === 6) {
-      btnNext.textContent = '제7막: 내 손안의 GPS 증명 →';
       if (!actBm.initialized) initBm();
       updateBmCopy();
     } else {
-      btnNext.textContent = '제1막부터 다시 체험 ↺';
       updateAct4Copy();
     }
   }
@@ -494,17 +672,37 @@
     const pct = Math.round(act1.beta * 100);
     const rate = Math.sqrt(Math.max(0.01, 1 - act1.beta * act1.beta));
     const ratePct = Math.round(rate * 100);
-    s1Badge.textContent = pct === 0 ? '정지 (0%)' : `빛 속도의 ${pct}%`;
+    s1Badge.textContent = pct === 0
+      ? L('Stopped (0%)', '정지 (0%)')
+      : L(`${pct}% of light speed`, `빛 속도의 ${pct}%`);
 
     if (currentAct !== 1) return;
-    actKicker.textContent = '제1막 · 특수 상대성 이론 (1905) · 시간 지연';
+    actKicker.textContent = L(
+      'Act 1 · Special Relativity (1905) · Time Dilation',
+      '제1막 · 특수 상대성 이론 (1905) · 시간 지연'
+    );
     actTitle.textContent = pct === 0
-      ? '멈춰 있을 때는 지구와 탐사선의 시간이 똑같이 흐릅니다'
-      : `빛 속도의 ${pct}%로 날면 탐사선 시간은 ${ratePct}% 속도로 느려집니다`;
-    actSubtitle.innerHTML = '우주에서 유일하게 절대적인 기준은 시간이 아니라 <strong>빛의 속도</strong>입니다. 우측 상단 <strong>소리 켜기</strong>로 두 시계의 박자 차이도 들어보세요.';
+      ? L(
+          'At rest, time flows identically on Earth and on the ship',
+          '멈춰 있을 때는 지구와 탐사선의 시간이 똑같이 흐릅니다'
+        )
+      : L(
+          `At ${pct}% of light speed, ship time slows to ${ratePct}%`,
+          `빛 속도의 ${pct}%로 날면 탐사선 시간은 ${ratePct}% 속도로 느려집니다`
+        );
+    actSubtitle.innerHTML = L(
+      'The one absolute constant in the universe is not time, but the <strong>speed of light</strong>. Toggle <strong>Sound On</strong> above to hear the two clocks drift apart.',
+      '우주에서 유일하게 절대적인 기준은 시간이 아니라 <strong>빛의 속도</strong>입니다. 우측 상단 <strong>소리 켜기</strong>로 두 시계의 박자 차이도 들어보세요.'
+    );
     insightText.innerHTML = pct === 0
-      ? '탐사선이 멈춰 있어 두 빛 공 모두 <strong>똑같은 짧은 직선</strong>을 오갑니다. 슬라이더를 밀어 아광속으로 가속해 보세요.'
-      : `탐사선이 앞으로 날면 빛 공이 <strong>대각선으로 더 긴 거리</strong>를 뛰어야 합니다. 빛의 속도는 늘 같으므로 한 번 왕복하는 데 더 오래 걸려 <strong>시간 자체가 ${ratePct}%로 느려집니다.</strong>`;
+      ? L(
+          'Since the ship is stopped, both light pulses bounce along the <strong>same short vertical path</strong>. Drag the slider to accelerate toward light speed.',
+          '탐사선이 멈춰 있어 두 빛 공 모두 <strong>똑같은 짧은 직선</strong>을 오갑니다. 슬라이더를 밀어 아광속으로 가속해 보세요.'
+        )
+      : L(
+          `As the ship flies forward, its light pulse must travel a <strong>longer diagonal path</strong>. Because light speed never changes, each bounce takes longer — so <strong>time itself slows to ${ratePct}%.</strong>`,
+          `탐사선이 앞으로 날면 빛 공이 <strong>대각선으로 더 긴 거리</strong>를 뛰어야 합니다. 빛의 속도는 늘 같으므로 한 번 왕복하는 데 더 오래 걸려 <strong>시간 자체가 ${ratePct}%로 느려집니다.</strong>`
+        );
   }
 
   function resetAct2() {
@@ -516,16 +714,37 @@
   function updateAct2Copy() {
     if (currentAct !== 2) return;
     const moving = act2.beta > 0.01;
-    actKicker.textContent = '제2막 · 특수 상대성 이론 (1905) · 동시성의 상대성';
+    actKicker.textContent = L(
+      'Act 2 · Special Relativity (1905) · Relativity of Simultaneity',
+      '제2막 · 특수 상대성 이론 (1905) · 동시성의 상대성'
+    );
     actTitle.textContent = moving
-      ? '동시에 켜진 두 빛 — 왜 열차 안에서는 앞쪽 빛이 먼저 도착할까?'
-      : '열차가 멈춰 있을 때는 두 관찰자 모두 양쪽 빛을 동시에 봅니다';
+      ? L(
+          'Two flashes fired together — why does the front flash reach the train first?',
+          '동시에 켜진 두 빛 — 왜 열차 안에서는 앞쪽 빛이 먼저 도착할까?'
+        )
+      : L(
+          'When the train is stopped, both observers see the flashes simultaneously',
+          '열차가 멈춰 있을 때는 두 관찰자 모두 양쪽 빛을 동시에 봅니다'
+        );
     actSubtitle.innerHTML = moving
-      ? '열차가 <strong>오른쪽(주황 빛)을 향해 달려가고 있기</strong> 때문입니다. 두 관찰자의 말풍선이 뜨는 순간을 비교해 보세요.'
-      : '아래 <strong>달리는 열차</strong>를 눌러 우주 열차를 출발시켜 보세요.';
+      ? L(
+          'Because the train is <strong>rushing toward the right (amber) flash</strong>. Watch the speech bubbles appear for each observer.',
+          '열차가 <strong>오른쪽(주황 빛)을 향해 달려가고 있기</strong> 때문입니다. 두 관찰자의 말풍선이 뜨는 순간을 비교해 보세요.'
+        )
+      : L(
+          'Click <strong>Moving</strong> below to launch the space train.',
+          '아래 <strong>달리는 열차</strong>를 눌러 우주 열차를 출발시켜 보세요.'
+        );
     insightText.innerHTML = moving
-      ? '누가 착각한 것이 아닙니다. 빛의 속도는 누구에게나 똑같으므로 열차 안에서는 <strong>"앞쪽 빛이 실제로 먼저 켜졌다"</strong>가 물리적 진실입니다. 즉 우주에 모두에게 공통된 <strong>단 하나의 "지금"은 존재하지 않습니다.</strong>'
-      : '정지 상태에서는 열차 승객과 정거장 관찰자 모두 양쪽 빛을 정확히 동시에 받습니다.';
+      ? L(
+          'Neither observer is mistaken. Because light speed is identical for everyone, inside the train <strong>"the front flash truly happened first"</strong> is physical reality. There is <strong>no single universal "now"</strong> shared by the cosmos.',
+          '누가 착각한 것이 아닙니다. 빛의 속도는 누구에게나 똑같으므로 열차 안에서는 <strong>"앞쪽 빛이 실제로 먼저 켜졌다"</strong>가 물리적 진실입니다. 즉 우주에 모두에게 공통된 <strong>단 하나의 "지금"은 존재하지 않습니다.</strong>'
+        )
+      : L(
+          'At rest, both the passenger on the train and the observer on the platform receive the two light waves at the exact same instant.',
+          '정지 상태에서는 열차 승객과 정거장 관찰자 모두 양쪽 빛을 정확히 동시에 받습니다.'
+        );
   }
 
   function resetEmc(keepCount = true) {
@@ -538,46 +757,115 @@
 
   function updateEmcCopy() {
     if (currentAct !== 3) return;
-    actKicker.textContent = '제3막 · 질량-에너지 등가 원리 (1905) · E = mc²';
+    actKicker.textContent = L(
+      'Act 3 · Mass–Energy Equivalence (1905) · E = mc²',
+      '제3막 · 질량-에너지 등가 원리 (1905) · E = mc²'
+    );
     if (actEmc.mode === 'chemical') {
-      actTitle.textContent = '석탄 연소는 원자의 결합만 바꿀 뿐, 질량은 거의 사라지지 않습니다';
-      actSubtitle.innerHTML = '화학 반응에서 에너지로 바뀌는 질량은 겨우 <strong>0.00000003%</strong>. 아래에서 <strong>태양 핵융합</strong>이나 <strong>100% 질량 변환</strong>과 비교해 보세요.';
-      insightText.innerHTML = '우리가 일상에서 불을 피워 얻는 화학 에너지는 원자 껍질(전자)의 재배치일 뿐입니다. 질량 자체가 에너지로 바뀌는 비율은 극도로 미미합니다.';
+      actTitle.textContent = L(
+        'Burning coal only rearranges atomic bonds — almost zero mass disappears',
+        '석탄 연소는 원자의 결합만 바꿀 뿐, 질량은 거의 사라지지 않습니다'
+      );
+      actSubtitle.innerHTML = L(
+        'Chemical combustion converts only <strong>0.00000003%</strong> of mass into energy. Compare it with <strong>Solar Fusion</strong> or <strong>100% Annihilation</strong> below.',
+        '화학 반응에서 에너지로 바뀌는 질량은 겨우 <strong>0.00000003%</strong>. 아래에서 <strong>태양 핵융합</strong>이나 <strong>100% 질량 변환</strong>과 비교해 보세요.'
+      );
+      insightText.innerHTML = L(
+        'Everyday fire only reshuffles outer electrons between atoms. The fraction of actual mass converted into energy is vanishingly small.',
+        '우리가 일상에서 불을 피워 얻는 화학 에너지는 원자 껍질(전자)의 재배치일 뿐입니다. 질량 자체가 에너지로 바뀌는 비율은 극도로 미미합니다.'
+      );
     } else if (actEmc.mode === 'fusion') {
-      actTitle.textContent = '태양이 46억 년째 타오르는 비밀 — 사라진 0.7%의 질량이 빛이 됩니다';
-      actSubtitle.innerHTML = '수소 원자핵 4개가 헬륨 1개로 합쳐질 때 <strong>사라진 0.7%의 질량</strong>이 빛의 속도 제곱(c²)만큼 증폭되어 태양빛으로 쏟아집니다.';
-      insightText.innerHTML = '태양은 매초 약 <strong>400만 톤의 질량</strong>을 순수한 빛 에너지로 바꾸어 우주에 뿌리고 있습니다. <strong>E = mc²</strong>는 별이 빛나는 이유를 인류 최초로 밝혀낸 공식입니다.';
+      actTitle.textContent = L(
+        'Why the Sun has shone for 4.6 billion years — 0.7% missing mass becomes sunlight',
+        '태양이 46억 년째 타오르는 비밀 — 사라진 0.7%의 질량이 빛이 됩니다'
+      );
+      actSubtitle.innerHTML = L(
+        'When 4 hydrogen nuclei fuse into 1 helium nucleus, <strong>0.7% of their mass vanishes</strong> — multiplied by c² into blazing solar energy.',
+        '수소 원자핵 4개가 헬륨 1개로 합쳐질 때 <strong>사라진 0.7%의 질량</strong>이 빛의 속도 제곱(c²)만큼 증폭되어 태양빛으로 쏟아집니다.'
+      );
+      insightText.innerHTML = L(
+        'Every second, the Sun converts <strong>4 million tons of mass</strong> into pure light. <strong>E = mc²</strong> was the first equation to explain why stars shine.',
+        '태양은 매초 약 <strong>400만 톤의 질량</strong>을 순수한 빛 에너지로 바꾸어 우주에 뿌리고 있습니다. <strong>E = mc²</strong>는 별이 빛나는 이유를 인류 최초로 밝혀낸 공식입니다.'
+      );
     } else {
-      actTitle.textContent = '질량 1g이 100% 에너지로 바뀌면 석탄 3,000톤과 맞먹습니다';
-      actSubtitle.innerHTML = '물질과 반물질이 만나면 질량이 남김없이 <strong>100% 순수 빛(감마선)</strong>으로 바뀝니다. 질량은 곧 <strong>얼어붙은 거대한 에너지</strong>입니다.';
-      insightText.innerHTML = '종이 클립 1개(약 1g) 속에 잠든 에너지는 <strong>90조 줄(J)</strong> — 석탄 3,000톤을 태우는 것과 같습니다. 병원의 <strong>PET 암 진단 촬영</strong>도 바로 이 물질-반물질 소멸 빛을 이용합니다.';
+      actTitle.textContent = L(
+        'Converting just 1 gram of mass into pure energy equals burning 3,000 tons of coal',
+        '질량 1g이 100% 에너지로 바뀌면 석탄 3,000톤과 맞먹습니다'
+      );
+      actSubtitle.innerHTML = L(
+        'When matter meets antimatter, <strong>100% of the mass</strong> transforms into pure light (gamma rays). Mass is <strong>frozen energy</strong>.',
+        '물질과 반물질이 만나면 질량이 남김없이 <strong>100% 순수 빛(감마선)</strong>으로 바뀝니다. 질량은 곧 <strong>얼어붙은 거대한 에너지</strong>입니다.'
+      );
+      insightText.innerHTML = L(
+        'A single paperclip (1 g) locks away <strong>90 trillion joules</strong> — equal to 3,000 tons of coal. Hospital <strong>PET cancer scanners</strong> directly use this matter–antimatter light.',
+        '종이 클립 1개(약 1g) 속에 잠든 에너지는 <strong>90조 줄(J)</strong> — 석탄 3,000톤을 태우는 것과 같습니다. 병원의 <strong>PET 암 진단 촬영</strong>도 바로 이 물질-반물질 소멸 빛을 이용합니다.'
+      );
     }
   }
 
   function updateAct3Copy() {
     if (currentAct !== 4) return;
-    actKicker.textContent = '제4막 · 일반 상대성 이론 (1915) · 휘어진 시공간과 중력파';
+    actKicker.textContent = L(
+      'Act 4 · General Relativity (1915) · Curved Spacetime & Gravitational Waves',
+      '제4막 · 일반 상대성 이론 (1915) · 휘어진 시공간과 중력파'
+    );
 
     if (act3.mode === 'empty') {
-      actTitle.textContent = '질량이 없는 빈 우주는 평평한 시공간 직물입니다';
-      actSubtitle.innerHTML = '아무것도 없으므로 별빛도 행성도 <strong>완벽한 직선</strong>으로 나아가며, 어디서나 시간이 같습니다.';
-      insightText.innerHTML = '아래에서 <strong>태양</strong>이나 <strong>블랙홀</strong>, 또는 <strong>블랙홀 2개 충돌</strong>을 눌러 시공간의 모양이 어떻게 바뀌는지 확인해 보세요.';
+      actTitle.textContent = L(
+        'Empty space without mass is a flat fabric of spacetime',
+        '질량이 없는 빈 우주는 평평한 시공간 직물입니다'
+      );
+      actSubtitle.innerHTML = L(
+        'With nothing to curve it, starlight and planets travel in <strong>perfect straight lines</strong> and time ticks at the same rate everywhere.',
+        '아무것도 없으므로 별빛도 행성도 <strong>완벽한 직선</strong>으로 나아가며, 어디서나 시간이 같습니다.'
+      );
+      insightText.innerHTML = L(
+        'Select <strong>Sun</strong>, <strong>Black Hole</strong>, or <strong>Binary Merger</strong> below to watch mass bend the geometry of space and time.',
+        '아래에서 <strong>태양</strong>이나 <strong>블랙홀</strong>, 또는 <strong>블랙홀 2개 충돌</strong>을 눌러 시공간의 모양이 어떻게 바뀌는지 확인해 보세요.'
+      );
     } else if (act3.mode === 'sun') {
-      actTitle.textContent = '질량이 시공간을 오목하게 휘게 만들면, 행성과 빛이 그 경사를 따릅니다';
-      actSubtitle.innerHTML = '화면을 클릭해 새 행성을 올려놓아 보세요. <strong>보이지 않는 줄 없이 시공간의 기울기를 따라 공전합니다.</strong>';
-      insightText.innerHTML = '아인슈타인의 일반 상대성 이론은 중력을 <strong>"질량이 휘어 놓은 시공간의 곡률"</strong>로 재정의했습니다. 그래서 질량이 없는 빛조차 별 옆을 지날 때 휘어집니다.';
+      actTitle.textContent = L(
+        'Mass curves spacetime like a bowl — planets and light simply follow the slope',
+        '질량이 시공간을 오목하게 휘게 만들면, 행성과 빛이 그 경사를 따릅니다'
+      );
+      actSubtitle.innerHTML = L(
+        'Click anywhere on the stage to launch new planets. <strong>No invisible tether — they orbit by following spacetime curvature.</strong>',
+        '화면을 클릭해 새 행성을 올려놓아 보세요. <strong>보이지 않는 줄 없이 시공간의 기울기를 따라 공전합니다.</strong>'
+      );
+      insightText.innerHTML = L(
+        'General Relativity redefined gravity as <strong>the curvature of spacetime caused by mass</strong>. That is why even massless starlight bends as it grazes a star.',
+        '아인슈타인의 일반 상대성 이론은 중력을 <strong>"질량이 휘어 놓은 시공간의 곡률"</strong>로 재정의했습니다. 그래서 질량이 없는 빛조차 별 옆을 지날 때 휘어집니다.'
+      );
     } else if (act3.mode === 'blackhole') {
       const rate = Math.sqrt(Math.max(0.02, 1 - act3.mass));
       const extH = 1 / rate;
       const hh = Math.floor(extH);
       const mm = Math.round((extH - hh) * 60);
-      actTitle.textContent = `블랙홀 곁 1시간 = 지구에서 ${hh}시간 ${mm}분`;
-      actSubtitle.innerHTML = '시공간이 극한으로 깊어져 <strong>빛조차 탈출하지 못하고, 중력장 속 시간은 눈에 띄게 느려집니다.</strong>';
-      insightText.innerHTML = `영화 &lt;인터스텔라&gt;의 시간 지연은 상상이 아니라 정확한 방정식의 예측입니다. 블랙홀 근처의 1시간 동안 먼 우주에서는 <strong>${hh}시간 ${mm}분</strong>이 흐릅니다.`;
+      actTitle.textContent = L(
+        `1 hour near a black hole = ${hh}h ${mm}m on Earth`,
+        `블랙홀 곁 1시간 = 지구에서 ${hh}시간 ${mm}분`
+      );
+      actSubtitle.innerHTML = L(
+        'Spacetime dips so steeply that <strong>even light cannot escape, and clocks tick dramatically slower.</strong>',
+        '시공간이 극한으로 깊어져 <strong>빛조차 탈출하지 못하고, 중력장 속 시간은 눈에 띄게 느려집니다.</strong>'
+      );
+      insightText.innerHTML = L(
+        `Gravitational time dilation in &lt;Interstellar&gt; is exact physics, not fiction: while 1 hour passes near the black hole, <strong>${hh}h ${mm}m</strong> pass in deep space.`,
+        `영화 &lt;인터스텔라&gt;의 시간 지연은 상상이 아니라 정확한 방정식의 예측입니다. 블랙홀 근처의 1시간 동안 먼 우주에서는 <strong>${hh}시간 ${mm}분</strong>이 흐릅니다.`
+      );
     } else {
-      actTitle.textContent = '두 블랙홀이 충돌하면 시공간 자체가 잔물결처럼 출렁입니다';
-      actSubtitle.innerHTML = '2015년 인류는 13억 광년 밖 블랙홀 충돌이 보낸 <strong>중력파(Gravitational Wave)</strong>를 LIGO로 최초 수신했습니다.';
-      insightText.innerHTML = '아인슈타인이 1916년 예언하고 꼭 100년 만에 인류가 직접 포착한 <strong>중력파</strong>는, 우주의 빈 공간이 텅 빈 무대가 아니라 실제로 떨리는 물리적 직물임을 증명했습니다.';
+      actTitle.textContent = L(
+        'When two black holes collide, spacetime itself ripples outward like water',
+        '두 블랙홀이 충돌하면 시공간 자체가 잔물결처럼 출렁입니다'
+      );
+      actSubtitle.innerHTML = L(
+        'In 2015, LIGO detected the first <strong>gravitational waves</strong> from colliding black holes 1.3 billion light-years away.',
+        '2015년 인류는 13억 광년 밖 블랙홀 충돌이 보낸 <strong>중력파(Gravitational Wave)</strong>를 LIGO로 최초 수신했습니다.'
+      );
+      insightText.innerHTML = L(
+        'Predicted by Einstein in 1916 and heard 100 years later, <strong>gravitational waves</strong> proved that empty space is not a passive backdrop — it is a real, vibrating physical fabric.',
+        '아인슈타인이 1916년 예언하고 꼭 100년 만에 인류가 직접 포착한 <strong>중력파</strong>는, 우주의 빈 공간이 텅 빈 무대가 아니라 실제로 떨리는 물리적 직물임을 증명했습니다.'
+      );
     }
   }
 
@@ -585,13 +873,13 @@
     // val: 0 (700nm, 1.77eV) ~ 100 (310nm, 4.00eV)
     const nm = Math.round(700 - (val / 100) * 390);
     const ev = 1240 / nm;
-    let name = '빨강';
+    let name = L('Red', '빨강');
     let color = '#ef4444';
-    if (val >= 85) { name = '자외선'; color = '#a855f7'; }
-    else if (val >= 66) { name = '파랑'; color = '#38bdf8'; }
-    else if (val >= 48) { name = '초록'; color = '#22c55e'; }
-    else if (val >= 32) { name = '노랑'; color = '#eab308'; }
-    else if (val >= 18) { name = '주황'; color = '#f97316'; }
+    if (val >= 85) { name = L('UV', '자외선'); color = '#a855f7'; }
+    else if (val >= 66) { name = L('Blue', '파랑'); color = '#38bdf8'; }
+    else if (val >= 48) { name = L('Green', '초록'); color = '#22c55e'; }
+    else if (val >= 32) { name = L('Yellow', '노랑'); color = '#eab308'; }
+    else if (val >= 18) { name = L('Orange', '주황'); color = '#f97316'; }
     return { nm, ev, name, color, ejects: ev >= actPe.thresholdEv };
   }
 
@@ -603,56 +891,134 @@
     peBadge.style.background = spec.color + '20';
 
     if (currentAct !== 5) return;
-    actKicker.textContent = '제5막 · 광전 효과 (1905) · 1921 노벨 물리학상 수상 업적';
+    actKicker.textContent = L(
+      'Act 5 · Photoelectric Effect (1905) · 1921 Nobel Prize in Physics',
+      '제5막 · 광전 효과 (1905) · 1921 노벨 물리학상 수상 업적'
+    );
     if (!spec.ejects) {
       actTitle.textContent = actPe.bright
-        ? `아무리 강한 ${spec.name} 빛을 쏘아도 전자는 단 하나도 튀어나오지 않습니다`
-        : `${spec.name} 빛은 에너지가 부족해 금속 속 전자를 떼어내지 못합니다`;
-      actSubtitle.innerHTML = '빛이 연속된 파동이라면 밝기를 높일 때 전자가 나와야 합니다. 슬라이더를 <strong>파랑·자외선</strong> 쪽으로 올려보세요!';
-      insightText.innerHTML = `금속에서 전자를 떼어내려면 광자 1개가 최소 <strong>${actPe.thresholdEv.toFixed(1)} eV</strong> 이상의 에너지를 가져야 합니다. 현재 ${spec.name} 광자는 <strong>${spec.ev.toFixed(2)} eV</strong>뿐이라 아무리 밝게 비춰도 전류는 0입니다.`;
+        ? L(
+            `No matter how bright the ${spec.name.toLowerCase()} light is, zero electrons escape`,
+            `아무리 강한 ${spec.name} 빛을 쏘아도 전자는 단 하나도 튀어나오지 않습니다`
+          )
+        : L(
+            `${spec.name} photons lack the energy to free electrons from the metal`,
+            `${spec.name} 빛은 에너지가 부족해 금속 속 전자를 떼어내지 못합니다`
+          );
+      actSubtitle.innerHTML = L(
+        'If light were a continuous wave, brighter light should knock electrons loose. Slide toward <strong>Blue or UV</strong> to see what happens!',
+        '빛이 연속된 파동이라면 밝기를 높일 때 전자가 나와야 합니다. 슬라이더를 <strong>파랑·자외선</strong> 쪽으로 올려보세요!'
+      );
+      insightText.innerHTML = L(
+        `Each single photon needs at least <strong>${actPe.thresholdEv.toFixed(1)} eV</strong> to knock an electron free. Current ${spec.name.toLowerCase()} photons carry only <strong>${spec.ev.toFixed(2)} eV</strong>, so current stays 0 even at max brightness.`,
+        `금속에서 전자를 떼어내려면 광자 1개가 최소 <strong>${actPe.thresholdEv.toFixed(1)} eV</strong> 이상의 에너지를 가져야 합니다. 현재 ${spec.name} 광자는 <strong>${spec.ev.toFixed(2)} eV</strong>뿐이라 아무리 밝게 비춰도 전류는 0입니다.`
+      );
     } else {
       const ke = spec.ev - actPe.thresholdEv;
-      actTitle.textContent = `${spec.name} 광자 알갱이가 금속 속 전자를 튕겨내 전류가 흐릅니다!`;
+      actTitle.textContent = L(
+        `${spec.name} photon packets knock electrons loose and power the circuit!`,
+        `${spec.name} 광자 알갱이가 금속 속 전자를 튕겨내 전류가 흐릅니다!`
+      );
       actSubtitle.innerHTML = actPe.bright
-        ? '<strong>강한 빛</strong>은 광자 개수를 늘려 더 많은 전자를 튕겨냅니다. <strong>약한 빛</strong>으로 바꿔도 전자가 즉시 튀어나오는지 확인해 보세요.'
-        : '빛을 <strong>약하게</strong> 줄여도 광자 1개의 에너지가 충분하므로 전자는 여전히 즉시 튀어나옵니다!';
-      insightText.innerHTML = `아인슈타인은 빛이 <strong>에너지 알갱이(광자)</strong>라는 혁명적 가설로 <strong>1921년 노벨 물리학상</strong>을 받았습니다. 현재 남은 에너지 <strong>${ke.toFixed(2)} eV</strong>가 전자의 속도가 되며, 이 원리가 오늘의 <strong>태양광 패널과 스마트폰 카메라</strong>를 작동시킵니다.`;
+        ? L(
+            '<strong>Bright light</strong> sends more photons per second, freeing more electrons. Try switching to <strong>Dim</strong> — electrons still eject immediately!',
+            '<strong>강한 빛</strong>은 광자 개수를 늘려 더 많은 전자를 튕겨냅니다. <strong>약한 빛</strong>으로 바꿔도 전자가 즉시 튀어나오는지 확인해 보세요.'
+          )
+        : L(
+            'Even with <strong>Dim light</strong>, each individual photon has enough energy to eject electrons instantaneously!',
+            '빛을 <strong>약하게</strong> 줄여도 광자 1개의 에너지가 충분하므로 전자는 여전히 즉시 튀어나옵니다!'
+          );
+      insightText.innerHTML = L(
+        `Einstein won the <strong>1921 Nobel Prize</strong> for proposing that light travels in discrete <strong>energy packets (photons)</strong>. The leftover <strong>${ke.toFixed(2)} eV</strong> becomes electron speed — the very principle powering <strong>solar panels and smartphone cameras</strong>.`,
+        `아인슈타인은 빛이 <strong>에너지 알갱이(광자)</strong>라는 혁명적 가설로 <strong>1921년 노벨 물리학상</strong>을 받았습니다. 현재 남은 에너지 <strong>${ke.toFixed(2)} eV</strong>가 전자의 속도가 되며, 이 원리가 오늘의 <strong>태양광 패널과 스마트폰 카메라</strong>를 작동시킵니다.`
+      );
     }
   }
 
   function updateBmCopy() {
     const t = actBm.tempC;
-    const label = t < 20 ? '차가움' : t < 50 ? '상온' : t < 75 ? '따뜻함' : '뜨거움';
+    const label = t < 20
+      ? L('Cold', '차가움')
+      : t < 50
+      ? L('Room Temp', '상온')
+      : t < 75
+      ? L('Warm', '따뜻함')
+      : L('Hot', '뜨거움');
     bmBadge.textContent = `${t}°C · ${label}`;
 
     if (currentAct !== 6) return;
-    actKicker.textContent = '제6막 · 브라운 운동 (1905) · 보이지 않는 원자의 증명';
+    actKicker.textContent = L(
+      'Act 6 · Brownian Motion (1905) · Proof of Invisible Atoms',
+      '제6막 · 브라운 운동 (1905) · 보이지 않는 원자의 증명'
+    );
     if (!actBm.showAtoms) {
-      actTitle.textContent = '잔잔한 물 위의 꽃가루는 왜 멈추지 않고 제멋대로 떨릴까?';
-      actSubtitle.innerHTML = '1905년 이전까지 많은 과학자들이 원자의 존재를 의심했습니다. 아래 <strong>물 분자 투시 (원자!)</strong>를 눌러 비밀을 확인해 보세요.';
-      insightText.innerHTML = '아무것도 보이지 않는 물속에서 꽃가루가 끊임없이 지그재그로 움직입니다. 아인슈타인은 이 무작위 떨림을 수학으로 풀어내어 <strong>원자의 크기와 존재를 최초로 증명</strong>했습니다.';
+      actTitle.textContent = L(
+        'Why does a pollen grain in still water jitter nonstop on its own?',
+        '잔잔한 물 위의 꽃가루는 왜 멈추지 않고 제멋대로 떨릴까?'
+      );
+      actSubtitle.innerHTML = L(
+        'Before 1905, many leading scientists still doubted atoms existed. Click <strong>Water Molecules (Atoms!)</strong> below to reveal the hidden cause.',
+        '1905년 이전까지 많은 과학자들이 원자의 존재를 의심했습니다. 아래 <strong>물 분자 투시 (원자!)</strong>를 눌러 비밀을 확인해 보세요.'
+      );
+      insightText.innerHTML = L(
+        'Inside seemingly calm water, pollen jitters in an endless random walk. Einstein solved this motion mathematically and <strong>proved that atoms are real and measurable.</strong>',
+        '아무것도 보이지 않는 물속에서 꽃가루가 끊임없이 지그재그로 움직입니다. 아인슈타인은 이 무작위 떨림을 수학으로 풀어내어 <strong>원자의 크기와 존재를 최초로 증명</strong>했습니다.'
+      );
     } else {
-      actTitle.textContent = `보이지 않는 물 분자들이 ${t}°C의 열에너지로 꽃가루를 사방에서 두드립니다!`;
-      actSubtitle.innerHTML = '<strong>물 온도</strong>를 높여 보세요. 분자들이 더 빠르게 충돌할수록 꽃가루가 훨씬 넓게 퍼져나갑니다(확산).';
-      insightText.innerHTML = '원자 하나는 현미경으로도 보이지 않지만, 수억 개의 분자가 불균형하게 부딪히는 충격이 거대한 꽃가루를 흔듭니다. 3년 뒤 장 페랭이 아인슈타인의 공식을 실험으로 입증하며 <strong>인류의 원자 논쟁이 끝났습니다.</strong>';
+      actTitle.textContent = L(
+        `Invisible water molecules at ${t}°C are bombarding the pollen from all sides!`,
+        `보이지 않는 물 분자들이 ${t}°C의 열에너지로 꽃가루를 사방에서 두드립니다!`
+      );
+      actSubtitle.innerHTML = L(
+        'Raise the <strong>Water Temp</strong> slider — faster molecular collisions make the pollen diffuse much farther.',
+        '<strong>물 온도</strong>를 높여 보세요. 분자들이 더 빠르게 충돌할수록 꽃가루가 훨씬 넓게 퍼져나갑니다(확산).'
+      );
+      insightText.innerHTML = L(
+        'Individual atoms are too small for optical microscopes, yet billions of uneven molecular kicks push the giant pollen grain around. Three years later Jean Perrin verified Einstein’s formula, <strong>settling the atomic debate forever.</strong>',
+        '원자 하나는 현미경으로도 보이지 않지만, 수억 개의 분자가 불균형하게 부딪히는 충격이 거대한 꽃가루를 흔듭니다. 3년 뒤 장 페랭이 아인슈타인의 공식을 실험으로 입증하며 <strong>인류의 원자 논쟁이 끝났습니다.</strong>'
+      );
     }
   }
 
   function updateAct4Copy() {
     if (currentAct !== 7) return;
-    actKicker.textContent = '제7막 · 지금 이 순간, 내 손안에서 작동하는 아인슈타인의 법칙';
+    actKicker.textContent = L(
+      'Act 7 · Einstein’s Laws Running in Your Pocket Right Now',
+      '제7막 · 지금 이 순간, 내 손안에서 작동하는 아인슈타인의 법칙'
+    );
     if (act4.correctionOn) {
-      actTitle.textContent = '상대성 이론이 없다면 오늘의 스마트폰 내비게이션도 작동하지 않습니다';
-      actSubtitle.innerHTML = '고도 20,200km GPS 위성의 시계는 지구보다 매일 <strong>+38마이크로초</strong> 빨라지며, 시스템이 이를 자동 보정하고 있습니다.';
-      insightText.innerHTML = '특수 상대성(위성 속도 때문에 <strong>-7μs/일 느려짐</strong>)과 일반 상대성(지구 중력이 약해 <strong>+45μs/일 빨라짐</strong>)을 합한 <strong>+38μs/일</strong>을 매초 보정합니다. 지금 <strong>보정 끄기</strong>를 눌러 무슨 일이 생기는지 확인해 보세요!';
-      gpsDriftBadge.textContent = '오차 3m · 정상 주행';
+      actTitle.textContent = L(
+        'Without Relativity, your smartphone GPS would fail within hours',
+        '상대성 이론이 없다면 오늘의 스마트폰 내비게이션도 작동하지 않습니다'
+      );
+      actSubtitle.innerHTML = L(
+        'GPS clocks orbiting at 20,200 km run <strong>+38 microseconds/day</strong> faster than Earth clocks — and satellites continuously compensate for it.',
+        '고도 20,200km GPS 위성의 시계는 지구보다 매일 <strong>+38마이크로초</strong> 빨라지며, 시스템이 이를 자동 보정하고 있습니다.'
+      );
+      insightText.innerHTML = L(
+        'Combining Special Relativity (<strong>-7μs/day slower</strong> from speed) and General Relativity (<strong>+45μs/day faster</strong> from weaker gravity) yields <strong>+38μs/day</strong>. Toggle <strong>Correction OFF</strong> to see what happens!',
+        '특수 상대성(위성 속도 때문에 <strong>-7μs/일 느려짐</strong>)과 일반 상대성(지구 중력이 약해 <strong>+45μs/일 빨라짐</strong>)을 합한 <strong>+38μs/일</strong>을 매초 보정합니다. 지금 <strong>보정 끄기</strong>를 눌러 무슨 일이 생기는지 확인해 보세요!'
+      );
+      gpsDriftBadge.textContent = L('Error 3m · Normal', '오차 3m · 정상 주행');
       gpsDriftBadge.className = 'pill-metric pill-ok';
     } else {
       const driftKm = (act4.hours / 24) * 11.4;
-      actTitle.textContent = `보정을 끄자 하루 만에 내 위치가 ${driftKm.toFixed(1)} km 빗나갔습니다!`;
-      actSubtitle.innerHTML = '빛은 1마이크로초에 300m를 날아가므로, 하루 38μs의 시계 오차가 곧바로 <strong>11.4 km의 위치 오차</strong>로 쌓입니다.';
-      insightText.innerHTML = '광전 효과(카메라·태양광), 유도 방출(레이저), 브라운 운동(원자), E=mc², 그리고 상대성 이론(GPS)까지 — 아인슈타인의 이론은 지금 이 순간에도 <strong>현대 문명 전체를 지탱</strong>하고 있습니다.';
-      gpsDriftBadge.textContent = `${act4.hours.toFixed(1)}시간 경과 · 오차 ${driftKm.toFixed(1)} km`;
+      actTitle.textContent = L(
+        `With correction OFF, your location drifts ${driftKm.toFixed(1)} km off in one day!`,
+        `보정을 끄자 하루 만에 내 위치가 ${driftKm.toFixed(1)} km 빗나갔습니다!`
+      );
+      actSubtitle.innerHTML = L(
+        'Light travels 300 m per microsecond, so a 38μs/day clock drift immediately accumulates into an <strong>11.4 km navigation error</strong>.',
+        '빛은 1마이크로초에 300m를 날아가므로, 하루 38μs의 시계 오차가 곧바로 <strong>11.4 km의 위치 오차</strong>로 쌓입니다.'
+      );
+      insightText.innerHTML = L(
+        'From the Photoelectric Effect (cameras & solar), Stimulated Emission (lasers), Brownian Motion (atoms), and E=mc² to Relativity (GPS) — Einstein’s theories <strong>quietly power modern civilization.</strong>',
+        '광전 효과(카메라·태양광), 유도 방출(레이저), 브라운 운동(원자), E=mc², 그리고 상대성 이론(GPS)까지 — 아인슈타인의 이론은 지금 이 순간에도 <strong>현대 문명 전체를 지탱</strong>하고 있습니다.'
+      );
+      gpsDriftBadge.textContent = L(
+        `${act4.hours.toFixed(1)}h elapsed · Drift ${driftKm.toFixed(1)} km`,
+        `${act4.hours.toFixed(1)}시간 경과 · 오차 ${driftKm.toFixed(1)} km`
+      );
       gpsDriftBadge.className = 'pill-metric pill-danger';
     }
   }
@@ -949,10 +1315,10 @@
     ctx.textAlign = 'left';
     ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.muted;
-    ctx.fillText('지구 시계', eTextX, 40);
+    ctx.fillText(L('Earth Clock', '지구 시계'), eTextX, 40);
     ctx.font = '800 18px ui-monospace, SFMono-Regular, monospace';
     ctx.fillStyle = PAL.cyan;
-    ctx.fillText(`${Math.floor(act1.earthTicks)}초`, eTextX, 61);
+    ctx.fillText(`${Math.floor(act1.earthTicks)}${L('s', '초')}`, eTextX, 61);
 
     // 지구 유리 챔버
     ctx.fillStyle = 'rgba(56, 189, 248, 0.06)';
@@ -986,7 +1352,7 @@
     ctx.textAlign = 'center';
     ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.cyan;
-    ctx.fillText('짧은 직선 거리', ex, H - 22);
+    ctx.fillText(L('Short vertical path', '짧은 직선 거리'), ex, H - 22);
 
     // ---------- 우측: 아광속 탐사선 ----------
     const rightCx = leftW + (W - leftW) / 2;
@@ -995,17 +1361,17 @@
     ctx.textAlign = 'left';
     ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.muted;
-    ctx.fillText('탐사선 시계', rClockX + eClockR + 10, 40);
+    ctx.fillText(L('Ship Clock', '탐사선 시계'), rClockX + eClockR + 10, 40);
     ctx.font = '800 18px ui-monospace, SFMono-Regular, monospace';
     ctx.fillStyle = PAL.amber;
-    ctx.fillText(`${Math.floor(act1.shipTicks)}초`, rClockX + eClockR + 10, 61);
+    ctx.fillText(`${Math.floor(act1.shipTicks)}${L('s', '초')}`, rClockX + eClockR + 10, 61);
 
     const diff = Math.floor(act1.earthTicks) - Math.floor(act1.shipTicks);
     if (diff > 0 && W > 500) {
       ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.gold;
       ctx.textAlign = 'right';
-      ctx.fillText(`지구보다 ${diff}초 느려짐`, W - 20, 52);
+      ctx.fillText(L(`${diff}s slower than Earth`, `지구보다 ${diff}초 느려짐`), W - 20, 52);
     }
 
     const trackStart = leftW + 44;
@@ -1064,8 +1430,10 @@
     ctx.fillStyle = act1.beta > 0.01 ? PAL.amber : PAL.muted;
     ctx.fillText(
       act1.beta > 0.01
-        ? (isNarrow ? '긴 대각선 거리 (시간 지연)' : '긴 대각선 거리 (같은 빛 속도 → 한 틱이 더 오래 걸림)')
-        : '정지 상태 (지구와 같은 직선 거리)',
+        ? (isNarrow
+            ? L('Longer diagonal path (slower time)', '긴 대각선 거리 (시간 지연)')
+            : L('Longer diagonal path (same light speed → each tick takes longer)', '긴 대각선 거리 (같은 빛 속도 → 한 틱이 더 오래 걸림)'))
+        : L('Stopped (same vertical path as Earth)', '정지 상태 (지구와 같은 직선 거리)'),
       rightCx,
       H - 22
     );
@@ -1131,14 +1499,14 @@
       ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.cyan;
       ctx.textAlign = 'center';
-      ctx.fillText('우주 열차 이동 방향 →→', trainX, trainTop - 12);
+      ctx.fillText(L('Space Train Direction →→', '우주 열차 이동 방향 →→'), trainX, trainTop - 12);
     }
 
     // 두 관찰자 (천문관 미니멀 발광 노드)
-    drawObserverNode(trainX, passY, PAL.cyan, '열차 승객');
+    drawObserverNode(trainX, passY, PAL.cyan, L('Train Passenger', '열차 승객'));
 
     const platY = railY + 94;
-    drawObserverNode(cx, platY, PAL.green, '정거장 관찰자');
+    drawObserverNode(cx, platY, PAL.green, L('Platform Observer', '정거장 관찰자'));
 
     // 양쪽 광원
     const leftSrcX = cx - halfL;
@@ -1149,9 +1517,9 @@
     ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = PAL.cyan;
-    ctx.fillText('왼쪽 빛', leftSrcX, 34);
+    ctx.fillText(L('Left Flash', '왼쪽 빛'), leftSrcX, 34);
     ctx.fillStyle = PAL.amber;
-    ctx.fillText('오른쪽 빛', rightSrcX, 34);
+    ctx.fillText(L('Right Flash', '오른쪽 빛'), rightSrcX, 34);
 
     // 팽창하는 빛 파동 (양쪽 완전 동일 속력)
     const waveR = Math.max(0, act2.t) * halfL;
@@ -1163,18 +1531,18 @@
     // 말풍선 (겹침 없는 검증된 여백)
     if (act2.t >= tFront) {
       if (b < 0.02) {
-        drawGlassBubble(trainX, trainTop - 14, '양쪽 빛이 정확히 동시에 도착했다!', PAL.green);
+        drawGlassBubble(trainX, trainTop - 14, L('Both flashes arrived at the exact same instant!', '양쪽 빛이 정확히 동시에 도착했다!'), PAL.green);
       } else if (act2.t < tRear) {
-        drawGlassBubble(trainX, trainTop - 14, '앞쪽(오른쪽) 빛이 먼저 도착했다!', PAL.amber);
+        drawGlassBubble(trainX, trainTop - 14, L('The front (right) flash reached me first!', '앞쪽(오른쪽) 빛이 먼저 도착했다!'), PAL.amber);
       } else {
-        drawGlassBubble(trainX, trainTop - 14, '오른쪽이 먼저 → 왼쪽은 한참 뒤에!', PAL.cyan);
+        drawGlassBubble(trainX, trainTop - 14, L('Right came first → Left arrived much later!', '오른쪽이 먼저 → 왼쪽은 한참 뒤에!'), PAL.cyan);
       }
     }
 
     if (act2.t >= 1.0) {
-      drawGlassBubble(cx, platY - 24, '아니, 내 눈엔 양쪽이 딱 동시에 왔어!', PAL.green);
+      drawGlassBubble(cx, platY - 24, L('No — to me, both flashes arrived together!', '아니, 내 눈엔 양쪽이 딱 동시에 왔어!'), PAL.green);
     } else if (act2.t < 0) {
-      drawGlassBubble(cx, 68, '양쪽 끝에서 동시에 빛을 발사합니다...', PAL.muted);
+      drawGlassBubble(cx, 68, L('Firing both lights simultaneously...', '양쪽 끝에서 동시에 빛을 발사합니다...'), PAL.muted);
     }
   }
 
@@ -1450,7 +1818,7 @@
       ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.gold;
       ctx.textAlign = 'center';
-      ctx.fillText('두 블랙홀 나선형 접근 중...', W * 0.5, 32);
+      ctx.fillText(L('Two black holes spiraling inward...', '두 블랙홀 나선형 접근 중...'), W * 0.5, 32);
     } else if (m > 0.05) {
       const cPt = proj3(0, 0, act3Depth(0, 0) * 0.44);
       if (m > 0.7) {
@@ -1470,19 +1838,19 @@
           ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
           ctx.fillStyle = PAL.gold;
           ctx.textAlign = 'center';
-          ctx.fillText('충돌 완료! 시공간 중력파가 우주 끝으로 퍼져나갑니다', W * 0.5, 32);
+          ctx.fillText(L('Merged! Gravitational waves ripple across the cosmos', '충돌 완료! 시공간 중력파가 우주 끝으로 퍼져나갑니다'), W * 0.5, 32);
         }
         drawBlackHoleBody(cPt.x, cPt.y, 22);
         ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
         ctx.fillStyle = PAL.amber;
         ctx.textAlign = 'center';
-        ctx.fillText('블랙홀 (빛도 탈출 불가)', cPt.x, cPt.y - 34);
+        ctx.fillText(L('Black Hole (even light trapped)', '블랙홀 (빛도 탈출 불가)'), cPt.x, cPt.y - 34);
       } else {
         drawGlowOrb(cPt.x, cPt.y, 17, PAL.amber);
         ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
         ctx.fillStyle = PAL.amber;
         ctx.textAlign = 'center';
-        ctx.fillText('태양', cPt.x, cPt.y - 28);
+        ctx.fillText(L('Sun', '태양'), cPt.x, cPt.y - 28);
       }
     }
 
@@ -1491,9 +1859,9 @@
     ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.fg;
     ctx.textAlign = 'center';
-    ctx.fillText('먼 우주 시계', 54, 78);
+    ctx.fillText(L('Deep Space Clock', '먼 우주 시계'), 54, 78);
     ctx.fillStyle = PAL.cyan;
-    ctx.fillText('속도 100%', 54, 94);
+    ctx.fillText(L('Rate 100%', '속도 100%'), 54, 94);
 
     const rate = Math.sqrt(Math.max(0.02, 1 - m));
     const nearX = W - 64;
@@ -1515,9 +1883,9 @@
     ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.fg;
     ctx.textAlign = 'center';
-    ctx.fillText(m > 0.7 ? '블랙홀 곁 시계' : '별 곁 시계', nearX, nearY + 36);
+    ctx.fillText(m > 0.7 ? L('Near Black Hole', '블랙홀 곁 시계') : L('Near Star', '별 곁 시계'), nearX, nearY + 36);
     ctx.fillStyle = m > 0.3 ? PAL.red : PAL.cyan;
-    ctx.fillText(m < 0.05 ? '속도 100%' : `속도 ${Math.round(rate * 100)}%`, nearX, nearY + 52);
+    ctx.fillText(m < 0.05 ? L('Rate 100%', '속도 100%') : L(`Rate ${Math.round(rate * 100)}%`, `속도 ${Math.round(rate * 100)}%`), nearX, nearY + 52);
   }
 
   function drawBlackHoleBody(x, y, r) {
@@ -1595,14 +1963,14 @@
     ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.cyan;
     ctx.textAlign = 'center';
-    ctx.fillText('GPS 위성 (고도 20,200 km)', satX, satY + 24);
+    ctx.fillText(L('GPS Satellite (Alt. 20,200 km)', 'GPS 위성 (고도 20,200 km)'), satX, satY + 24);
 
     // 우측 상단 텔레메트리 요약
     if (W > 520) {
       ctx.textAlign = 'right';
       ctx.font = '600 12px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('특수(-7μs) + 일반(+45μs) = +38μs/일', W - 20, 28);
+      ctx.fillText(L('SR (-7μs) + GR (+45μs) = +38μs/day', '특수(-7μs) + 일반(+45μs) = +38μs/일'), W - 20, 28);
     }
 
     // ---------- 하단 다크모드 도시 내비게이션 지도 ----------
@@ -1652,7 +2020,7 @@
     ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
     ctx.textAlign = 'center';
-    ctx.fillText('강 (수면)', mapLeft + mapW * 0.73, mapTop + mapH - 18);
+    ctx.fillText(L('River (Water)', '강 (수면)'), mapLeft + mapW * 0.73, mapTop + mapH - 18);
 
     // 실제 차량이 달리는 간선도로 (좌측 세로-대각 도로)
     const roadX = mapLeft + mapW * 0.30;
@@ -1720,7 +2088,7 @@
       ctx.font = '800 13px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = PAL.red;
       ctx.textAlign = 'center';
-      ctx.fillText(`+${driftKm.toFixed(1)} km 어긋남`, midX, midY);
+      ctx.fillText(L(`+${driftKm.toFixed(1)} km off`, `+${driftKm.toFixed(1)} km 어긋남`), midX, midY);
     }
 
     // 실제 차량 마커
@@ -1728,7 +2096,7 @@
     ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.green;
     ctx.textAlign = 'center';
-    ctx.fillText('실제 내 차량 (도로 위)', carX, carY + 26);
+    ctx.fillText(L('Actual Car (On Road)', '실제 내 차량 (도로 위)'), carX, carY + 26);
 
     // GPS 표시 위치 마커
     if (act4.correctionOn) {
@@ -1738,26 +2106,26 @@
       ctx.beginPath();
       ctx.arc(carX, carY, 12 + act4.pulsePhase * 14, 0, Math.PI * 2);
       ctx.stroke();
-      drawGlassBubble(carX + 68, carY - 18, '상대성 보정 작동 중 · 오차 3m', PAL.green);
+      drawGlassBubble(carX + 68, carY - 18, L('Relativity correction ON · 3m error', '상대성 보정 작동 중 · 오차 3m'), PAL.green);
     } else {
       drawGlowOrb(gpsX, gpsY, 7.5, PAL.red);
       ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.red;
       ctx.textAlign = 'center';
-      ctx.fillText('GPS 표시 위치', gpsX, gpsY + 24);
+      ctx.fillText(L('GPS Reported Pos', 'GPS 표시 위치'), gpsX, gpsY + 24);
 
       if (driftFrac > 0.65) {
-        drawGlassBubble(gpsX, gpsY - 22, '강 한가운데로 오인 안내 중!', PAL.red);
+        drawGlassBubble(gpsX, gpsY - 22, L('Misplaced into the middle of the river!', '강 한가운데로 오인 안내 중!'), PAL.red);
       } else if (driftFrac > 0.12) {
-        drawGlassBubble(gpsX, gpsY - 22, `시계 오차 누적 중 (${act4.hours.toFixed(0)}시간 경과)`, PAL.amber);
+        drawGlassBubble(gpsX, gpsY - 22, L(`Clock drift accumulating (${act4.hours.toFixed(0)}h)`, `시계 오차 누적 중 (${act4.hours.toFixed(0)}시간 경과)`), PAL.amber);
       }
     }
 
     // 좌측 상단 경과 시간 배지 (텍스트 너비 동적 계산으로 잘림 방지)
     ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
     const badgeText = act4.correctionOn
-      ? '시계 동기화: 보정 완료'
-      : `보정 OFF 경과: ${act4.hours.toFixed(1)}h / 24h`;
+      ? L('Clock Sync: Corrected', '시계 동기화: 보정 완료')
+      : L(`Correction OFF: ${act4.hours.toFixed(1)}h / 24h`, `보정 OFF 경과: ${act4.hours.toFixed(1)}h / 24h`);
     const badgeW = Math.ceil(ctx.measureText(badgeText).width) + 22;
     ctx.fillStyle = 'rgba(5, 9, 24, 0.86)';
     ctx.strokeStyle = PAL.border;
@@ -1861,8 +2229,8 @@
         ctx.font = '700 11px "Pretendard", system-ui, sans-serif';
         ctx.fillStyle = PAL.fg;
         ctx.textAlign = 'center';
-        ctx.fillText('C (탄소)', cx - d, cy + 25);
-        ctx.fillText('O₂ (산소)', cx + d, cy + 28);
+        ctx.fillText(L('C (Carbon)', 'C (탄소)'), cx - d, cy + 25);
+        ctx.fillText(L('O₂ (Oxygen)', 'O₂ (산소)'), cx + d, cy + 28);
       } else if (actEmc.mode === 'fusion') {
         const d = chamberR * 0.82 * (1 - ease * 0.9);
         const rot = prog * 1.4;
@@ -1881,7 +2249,7 @@
         ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
         ctx.fillStyle = PAL.cyan;
         ctx.textAlign = 'center';
-        ctx.fillText('수소 원자핵 4개 가속 충돌 중...', cx, cy - chamberR - 10);
+        ctx.fillText(L('4 Hydrogen nuclei colliding...', '수소 원자핵 4개 가속 충돌 중...'), cx, cy - chamberR - 10);
       } else {
         const d = chamberR * 0.85 * (1 - ease * 0.92);
         drawGlowOrb(cx - d, cy, 11, PAL.cyan);
@@ -1889,9 +2257,9 @@
         ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = PAL.cyan;
-        ctx.fillText('물질 (e⁻)', cx - d, cy + 28);
+        ctx.fillText(L('Matter (e⁻)', '물질 (e⁻)'), cx - d, cy + 28);
         ctx.fillStyle = PAL.violet;
-        ctx.fillText('반물질 (e⁺)', cx + d, cy + 28);
+        ctx.fillText(L('Antimatter (e⁺)', '반물질 (e⁺)'), cx + d, cy + 28);
       }
     } else {
       // 충돌 후 방출된 빛(광자) 그리기
@@ -1916,7 +2284,7 @@
         ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
         ctx.fillStyle = PAL.muted;
         ctx.textAlign = 'center';
-        ctx.fillText('CO₂ 생성 · 질량 변화 거의 없음', cx, cy + 36);
+        ctx.fillText(L('CO₂ formed · Almost zero mass lost', 'CO₂ 생성 · 질량 변화 거의 없음'), cx, cy + 36);
       } else if (actEmc.mode === 'fusion') {
         // 헬륨-4 원자핵 클러스터
         drawGlowOrb(cx - 7, cy - 5, 8.5, PAL.amber);
@@ -1926,7 +2294,7 @@
         ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
         ctx.fillStyle = PAL.gold;
         ctx.textAlign = 'center';
-        ctx.fillText('헬륨(He) 1개 + 사라진 0.7% 질량 → 태양빛!', cx, cy + 40);
+        ctx.fillText(L('1 Helium (He) + 0.7% lost mass → Sunlight!', '헬륨(He) 1개 + 사라진 0.7% 질량 → 태양빛!'), cx, cy + 40);
       } else {
         // 100% 소멸 충격파 링
         if (afterT < 1.6) {
@@ -1942,35 +2310,35 @@
         ctx.font = '700 13px "Pretendard", system-ui, sans-serif';
         ctx.fillStyle = PAL.gold;
         ctx.textAlign = 'center';
-        ctx.fillText('질량 0g 남음 → 100% 순수 빛(감마선)으로 변환!', cx, cy + 8);
+        ctx.fillText(L('0 g mass left → 100% pure gamma-ray light!', '질량 0g 남음 → 100% 순수 빛(감마선)으로 변환!'), cx, cy + 8);
       }
     }
 
     // ---------- 우측(또는 하단) 에너지 환산 비교 카드 ----------
     const info = actEmc.mode === 'chemical'
       ? {
-          title: '석탄 연소 (화학 반응)',
+          title: L('Coal Burning (Chemical)', '석탄 연소 (화학 반응)'),
           eff: '0.00000003%',
           effBar: 0.02,
-          energy1g: '0.00003 GJ (전구 1개 3시간)',
-          coalEq: '석탄 1 g 그대로',
+          energy1g: L('0.00003 GJ (1 bulb for 3 hrs)', '0.00003 GJ (전구 1개 3시간)'),
+          coalEq: L('Just 1 g of coal', '석탄 1 g 그대로'),
           color: PAL.muted,
         }
       : actEmc.mode === 'fusion'
       ? {
-          title: '태양 중심 핵융합',
-          eff: '0.7% 질량 → 에너지',
+          title: L('Solar Core Fusion', '태양 중심 핵융합'),
+          eff: L('0.7% mass → energy', '0.7% 질량 → 에너지'),
           effBar: 0.48,
-          energy1g: '630 GJ (100가구 1년 전력)',
-          coalEq: '석탄 21톤과 맞먹음',
+          energy1g: L('630 GJ (100 homes / year)', '630 GJ (100가구 1년 전력)'),
+          coalEq: L('Equal to 21 tons of coal', '석탄 21톤과 맞먹음'),
           color: PAL.amber,
         }
       : {
-          title: '물질·반물질 완전 소멸',
-          eff: '100% 질량 → 에너지',
+          title: L('Matter–Antimatter Annihilation', '물질·반물질 완전 소멸'),
+          eff: L('100% mass → energy', '100% 질량 → 에너지'),
           effBar: 1.0,
-          energy1g: '90,000 GJ (90조 줄)',
-          coalEq: '석탄 3,000톤 · 서울 1시간 전력',
+          energy1g: L('90,000 GJ (90 trillion J)', '90,000 GJ (90조 줄)'),
+          coalEq: L('3,000 tons of coal · Major city 1 hr', '석탄 3,000톤 · 서울 1시간 전력'),
           color: PAL.gold,
         };
 
@@ -1999,7 +2367,7 @@
       // 질량 변환 효율 게이지
       ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('질량 → 에너지 변환 비율', px + 18, py + 94);
+      ctx.fillText(L('Mass → Energy Efficiency', '질량 → 에너지 변환 비율'), px + 18, py + 94);
       ctx.font = '800 13px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = info.color;
       ctx.textAlign = 'right';
@@ -2019,14 +2387,14 @@
       ctx.textAlign = 'left';
       ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('클립 1개(1g) 반응 시 방출 에너지', px + 18, py + 150);
+      ctx.fillText(L('Energy released from 1 g (1 paperclip)', '클립 1개(1g) 반응 시 방출 에너지'), px + 18, py + 150);
       ctx.font = '800 15px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = info.color;
       ctx.fillText(info.energy1g, px + 18, py + 174);
 
       ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('석탄으로 환산하면', px + 18, py + 210);
+      ctx.fillText(L('Coal equivalent', '석탄으로 환산하면'), px + 18, py + 210);
       ctx.font = '800 15px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = '#ffffff';
       ctx.fillText(info.coalEq, px + 18, py + 234);
@@ -2034,7 +2402,11 @@
       // 하단 힌트
       ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('빛의 속도 제곱(c² = 9경)이 곱해져 작은 질량도 막대한 에너지가 됩니다.', px + 18, py + ph - 20);
+      ctx.fillText(
+        L('c² (9×10¹⁶) unlocks vast energy from tiny mass.', '빛의 속도 제곱(c² = 9경)이 곱해져 작은 질량도 막대한 에너지가 됩니다.'),
+        px + 18,
+        py + ph - 20
+      );
       ctx.restore();
     } else {
       const py = H - 102;
@@ -2049,13 +2421,13 @@
       ctx.textAlign = 'left';
       ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = info.color;
-      ctx.fillText(`${info.title} · 변환율 ${info.eff}`, 26, py + 25);
+      ctx.fillText(`${info.title} · ${info.eff}`, 26, py + 25);
       ctx.font = '700 13px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(`1g 에너지 = ${info.energy1g}`, 26, py + 48);
+      ctx.fillText(`1g = ${info.energy1g}`, 26, py + 48);
       ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText(`환산: ${info.coalEq}`, 26, py + 70);
+      ctx.fillText(info.coalEq, 26, py + 70);
       ctx.restore();
     }
   }
@@ -2188,7 +2560,7 @@
     ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = spec.color;
     ctx.textAlign = 'center';
-    ctx.fillText('광원', g.lampX, g.lampY - 24);
+    ctx.fillText(L('Light Source', '광원'), g.lampX, g.lampY - 24);
     ctx.fillStyle = PAL.muted;
     ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
     ctx.fillText(`${spec.nm}nm`, g.lampX, g.lampY + 28);
@@ -2217,7 +2589,7 @@
     ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.fg;
     ctx.textAlign = 'center';
-    ctx.fillText('금속판 (전자 대기)', g.plateX, g.plateBot + 32);
+    ctx.fillText(L('Metal Plate (Electrons)', '금속판 (전자 대기)'), g.plateX, g.plateBot + 32);
 
     // 양극 집진판
     ctx.fillStyle = actPe.currentMa > 0.3 ? 'rgba(246, 196, 83, 0.35)' : 'rgba(148, 163, 184, 0.18)';
@@ -2228,7 +2600,7 @@
     ctx.stroke();
 
     ctx.fillStyle = actPe.currentMa > 0.3 ? PAL.gold : PAL.muted;
-    ctx.fillText('양극 (전류 수신)', g.anodeX, g.plateBot + 32);
+    ctx.fillText(L('Collector (Anode)', '양극 (전류 수신)'), g.anodeX, g.plateBot + 32);
     ctx.restore();
 
     // 광자 알갱이 그리기
@@ -2266,9 +2638,19 @@
     // 상태 말풍선
     const midX = (g.plateX + g.anodeX) / 2;
     if (!spec.ejects) {
-      drawGlassBubble(midX, g.plateTop + 32, `광자 에너지 부족 (${spec.ev.toFixed(2)} < 2.30 eV) · 전자 0개`, PAL.red);
+      drawGlassBubble(
+        midX,
+        g.plateTop + 32,
+        L(`Photon energy too low (${spec.ev.toFixed(2)} < 2.30 eV) · 0 electrons`, `광자 에너지 부족 (${spec.ev.toFixed(2)} < 2.30 eV) · 전자 0개`),
+        PAL.red
+      );
     } else {
-      drawGlassBubble(midX, g.plateTop + 32, '광자 1개 → 전자 1개 튕겨냄! 전류 흐름', PAL.green);
+      drawGlassBubble(
+        midX,
+        g.plateTop + 32,
+        L('1 Photon → Ejects 1 Electron! Current flows', '광자 1개 → 전자 1개 튕겨냄! 전류 흐름'),
+        PAL.green
+      );
     }
 
     // ---------- 우측 전류계 & 전구 패널 (데스크톱) / 상단 요약 (모바일) ----------
@@ -2312,7 +2694,11 @@
       ctx.textAlign = 'center';
       ctx.font = '700 13px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = lit > 0.1 ? PAL.gold : PAL.muted;
-      ctx.fillText(lit > 0.1 ? '전구 켜짐 (광전류 ON)' : '전구 꺼짐 (전류 0 mA)', bx, by + 46);
+      ctx.fillText(
+        lit > 0.1 ? L('Bulb ON (Photocurrent)', '전구 켜짐 (광전류 ON)') : L('Bulb OFF (0 mA)', '전구 꺼짐 (전류 0 mA)'),
+        bx,
+        by + 46
+      );
 
       // 에너지 바 (광자 에너지 vs 문턱 2.3eV)
       const barX = px + 16;
@@ -2321,7 +2707,7 @@
       ctx.textAlign = 'left';
       ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('광자 1개 에너지', barX, barY - 8);
+      ctx.fillText(L('Single Photon Energy', '광자 1개 에너지'), barX, barY - 8);
       ctx.textAlign = 'right';
       ctx.font = '800 12px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = spec.color;
@@ -2346,13 +2732,13 @@
       ctx.textAlign = 'center';
       ctx.font = '600 10.5px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = '#e2e8f0';
-      ctx.fillText('문턱 2.3eV', thX, barY + 29);
+      ctx.fillText(L('Threshold 2.3eV', '문턱 2.3eV'), thX, barY + 29);
 
       // 전류 수치
       ctx.textAlign = 'left';
       ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('측정 광전류', barX, py + ph - 44);
+      ctx.fillText(L('Measured Current', '측정 광전류'), barX, py + ph - 44);
       ctx.font = '800 20px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = actPe.currentMa > 0.2 ? PAL.green : PAL.muted;
       ctx.fillText(`${actPe.currentMa.toFixed(1)} mA`, barX, py + ph - 18);
@@ -2362,7 +2748,11 @@
       ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'right';
       ctx.fillStyle = actPe.currentMa > 0.2 ? PAL.green : PAL.muted;
-      ctx.fillText(`광전류 ${actPe.currentMa.toFixed(1)} mA · 문턱 2.3eV`, W - 16, 28);
+      ctx.fillText(
+        L(`Current ${actPe.currentMa.toFixed(1)} mA · Threshold 2.3eV`, `광전류 ${actPe.currentMa.toFixed(1)} mA · 문턱 2.3eV`),
+        W - 16,
+        28
+      );
     }
   }
 
@@ -2589,7 +2979,7 @@
     ctx.fillStyle = '#1c1102';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('꽃가루', p.x, p.y + 0.5);
+    ctx.fillText(L('Pollen', '꽃가루'), p.x, p.y + 0.5);
     ctx.textBaseline = 'alphabetic';
 
     ctx.restore(); // 원형 클리핑 해제
@@ -2625,18 +3015,22 @@
 
       ctx.font = '800 16px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(actBm.showAtoms ? '보이지 않는 물 분자 투시 중' : '일반 광학 현미경 시야', px + 18, py + 58);
+      ctx.fillText(
+        actBm.showAtoms ? L('Water Molecules X-Ray', '보이지 않는 물 분자 투시 중') : L('Optical Microscope View', '일반 광학 현미경 시야'),
+        px + 18,
+        py + 58
+      );
 
       ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('물 분자 누적 충돌 횟수', px + 18, py + 102);
+      ctx.fillText(L('Cumulative Molecular Collisions', '물 분자 누적 충돌 횟수'), px + 18, py + 102);
       ctx.font = '800 22px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = PAL.cyan;
-      ctx.fillText(`${actBm.hits.toLocaleString()} 회`, px + 18, py + 128);
+      ctx.fillText(`${actBm.hits.toLocaleString()}${L('', ' 회')}`, px + 18, py + 128);
 
       ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.muted;
-      ctx.fillText('시작점으로부터 확산 거리', px + 18, py + 168);
+      ctx.fillText(L('Diffusion Distance from Origin', '시작점으로부터 확산 거리'), px + 18, py + 168);
       ctx.font = '800 20px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = PAL.gold;
       ctx.fillText(`${distUm} μm`, px + 18, py + 194);
@@ -2645,8 +3039,8 @@
       ctx.fillStyle = PAL.muted;
       ctx.fillText(
         actBm.showAtoms
-          ? '온도가 높을수록 분자 충격이 강해져 더 빨리 확산됩니다.'
-          : '물 분자 투시를 켜면 떨림의 진짜 원인이 드러납니다.',
+          ? L('Higher temp → faster kicks & diffusion.', '온도가 높을수록 분자 충격이 강해져 더 빨리 확산됩니다.')
+          : L('Toggle Water Molecules to see the cause.', '물 분자 투시를 켜면 떨림의 진짜 원인이 드러납니다.'),
         px + 18,
         py + ph - 20
       );
@@ -2655,10 +3049,10 @@
       ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = PAL.cyan;
       ctx.textAlign = 'left';
-      ctx.fillText(`충돌 ${actBm.hits}회`, 16, 28);
+      ctx.fillText(L(`Hits ${actBm.hits}`, `충돌 ${actBm.hits}회`), 16, 28);
       ctx.fillStyle = PAL.gold;
       ctx.textAlign = 'right';
-      ctx.fillText(`확산 ${distUm} μm`, W - 16, 28);
+      ctx.fillText(L(`Drift ${distUm} μm`, `확산 ${distUm} μm`), W - 16, 28);
     }
   }
 
@@ -2725,5 +3119,6 @@
   seedAct3();
   initBm();
   goAct(1);
+  applyLanguage(currentLang);
   requestAnimationFrame(tick);
 })();

@@ -163,6 +163,19 @@ body {
   color: var(--accent-gold);
 }
 
+.lang-btn {
+  border-color: rgba(56, 189, 248, 0.35);
+  color: var(--accent-cyan);
+  min-width: 56px;
+  justify-content: center;
+}
+
+.lang-btn:hover {
+  border-color: rgba(56, 189, 248, 0.7);
+  background: rgba(56, 189, 248, 0.12);
+  color: #ffffff;
+}
+
 /* 히어로 카피 */
 .hero-copy {
   display: flex;
