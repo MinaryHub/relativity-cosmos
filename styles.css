@@ -48,6 +48,11 @@ body[data-act="7"] {
   --act-glow-b: rgba(56, 189, 248, 0.14);
 }
 
+body[data-act="8"] {
+  --act-glow-a: rgba(246, 196, 83, 0.17);
+  --act-glow-b: rgba(56, 189, 248, 0.16);
+}
+
 *,
 *::before,
 *::after {
@@ -183,9 +188,9 @@ body::after {
   border: 0;
   background: transparent;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 600;
-  padding: 6px 10px;
+  padding: 6px 8.5px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -590,6 +595,98 @@ body::after {
   color: var(--text-muted);
 }
 
+/* 제8막 생활 속 아인슈타인 인터랙티브 사례 카드 그리드 */
+.life-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: rgba(5, 9, 20, 0.86);
+}
+
+.life-card {
+  appearance: none;
+  text-align: left;
+  font-family: inherit;
+  padding: 11px 13px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(20, 32, 68, 0.56) 0%, rgba(10, 17, 38, 0.72) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.life-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.34);
+}
+
+.life-card.is-selected {
+  border-color: rgba(56, 189, 248, 0.82);
+  background: linear-gradient(180deg, rgba(24, 45, 92, 0.82) 0%, rgba(12, 24, 54, 0.92) 100%);
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 10px 28px rgba(56, 189, 248, 0.18);
+}
+
+.life-tag {
+  align-self: flex-start;
+  font-family: "Space Grotesk", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.tag-cyan {
+  color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.32);
+}
+
+.tag-gold {
+  color: var(--accent-gold);
+  background: rgba(246, 196, 83, 0.14);
+  border-color: rgba(246, 196, 83, 0.34);
+}
+
+.tag-violet {
+  color: var(--accent-violet);
+  background: rgba(167, 139, 250, 0.14);
+  border-color: rgba(167, 139, 250, 0.34);
+}
+
+.tag-amber {
+  color: var(--accent-amber);
+  background: rgba(251, 146, 60, 0.14);
+  border-color: rgba(251, 146, 60, 0.34);
+}
+
+.tag-green {
+  color: var(--accent-green);
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.34);
+}
+
+.life-card strong {
+  font-size: 13px;
+  color: #ffffff;
+  margin-top: 2px;
+}
+
+.life-card p {
+  margin: 0;
+  font-size: 11.8px;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
 /* 하단 직관 카드 + 네비게이션 */
 .bottom-bar {
   display: flex;
@@ -658,7 +755,8 @@ body::after {
 
 /* 반응형 (태블릿 & 모바일) */
 @media (max-width: 760px) {
-  .proof-strip {
+  .proof-strip,
+  .life-strip {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -677,7 +775,8 @@ body::after {
     padding: 12px 13px;
   }
 
-  .proof-strip {
+  .proof-strip,
+  .life-strip {
     grid-template-columns: 1fr;
     padding: 12px 13px;
   }

@@ -19,6 +19,7 @@
     document.getElementById('act-btn-5'),
     document.getElementById('act-btn-6'),
     document.getElementById('act-btn-7'),
+    document.getElementById('act-btn-8'),
   ];
   const ctrlPanels = [
     document.getElementById('ctrl-1'),
@@ -28,6 +29,7 @@
     document.getElementById('ctrl-5'),
     document.getElementById('ctrl-6'),
     document.getElementById('ctrl-7'),
+    document.getElementById('ctrl-8'),
   ];
 
   const actKicker = document.getElementById('act-kicker');
@@ -35,6 +37,7 @@
   const actSubtitle = document.getElementById('act-subtitle');
   const insightText = document.getElementById('insight-text');
   const proofStrip = document.getElementById('proof-strip');
+  const lifeStrip = document.getElementById('life-strip');
   const btnPrev = document.getElementById('btn-prev');
   const btnNext = document.getElementById('btn-next');
 
@@ -64,6 +67,7 @@
       tab5: '5. Photons',
       tab6: '6. Atoms',
       tab7: '7. Proof',
+      tab8: '8. Daily Life',
       s1Label: 'Ship Speed',
       s1Stop: 'Stop',
       s1Half: 'Half Time (87%)',
@@ -99,6 +103,14 @@
       gpsOn: 'Correction ON (Real)',
       gpsOff: 'Correction OFF (Test!)',
       gpsReset: 'Reset Time',
+      lifeLabel: 'Inspect Device',
+      lifeChipGps: 'GPS & Phone',
+      lifeChipSolar: 'Solar & Camera',
+      lifeChipLaser: 'Fiber & Laser',
+      lifeChipPet: 'PET Scan',
+      lifeChipGold: 'Gold & Battery',
+      lifeChipDiff: 'Air & Finance',
+      lifeTourOff: 'Auto Tour: OFF',
       p1t: 'Photoelectric Effect (Nobel)',
       p1d: 'Core principle behind solar panels and smartphone camera sensors',
       p2t: 'Atoms Proven Real',
@@ -115,6 +127,24 @@
       p7d: 'Captured spacetime ripples from black holes colliding 1.3B ly away',
       p8t: 'Black Hole Shadow Imaged',
       p8d: "Humanity's first direct image of the glowing ring around an event horizon",
+      l1Tag: 'Special + General Relativity',
+      l1Title: 'Smartphone GPS & Ride-Hailing',
+      l1Desc: 'Corrects +38μs/day satellite clock drift so maps stay within 3 meters.',
+      l2Tag: 'Photoelectric Effect · 1905',
+      l2Title: 'Solar Panels, Cameras & Auto Doors',
+      l2Desc: 'Photons knock electrons free in silicon chips, cameras, and door sensors.',
+      l3Tag: 'Stimulated Emission · 1917',
+      l3Title: 'Fiber Internet, Barcodes & Face ID',
+      l3Desc: 'Amplified coherent laser light carries global internet and scans 3D faces.',
+      l4Tag: 'E = mc² · 1905',
+      l4Title: 'Hospital PET Cancer Scans',
+      l4Desc: 'Antimatter tracers annihilate into twin gamma rays to map tumors in 3D.',
+      l5Tag: 'Relativistic Electrons',
+      l5Title: 'Yellow Gold & Car Batteries',
+      l5Desc: 'Near-light-speed electrons make gold shine yellow and give car batteries 80% of their voltage.',
+      l6Tag: 'Brownian Motion · 1905',
+      l6Title: 'HEPA Air Filters, Drug Delivery & Finance',
+      l6Desc: 'Random-walk math traps ultrafine dust, guides nanomedicine, and prices options.',
       prev: '← Prev Act',
     },
     ko: {
@@ -126,6 +156,7 @@
       tab5: '5. 광전효과',
       tab6: '6. 브라운운동',
       tab7: '7. 증명',
+      tab8: '8. 생활적용',
       s1Label: '탐사선 속도',
       s1Stop: '멈춤 비교',
       s1Half: '시간 절반 (87%)',
@@ -161,6 +192,14 @@
       gpsOn: '보정 켜짐 (현실)',
       gpsOff: '보정 끄기 (실험!)',
       gpsReset: '시간 리셋',
+      lifeLabel: '생활 사례 선택',
+      lifeChipGps: 'GPS·스마트폰',
+      lifeChipSolar: '태양광·카메라',
+      lifeChipLaser: '광인터넷·레이저',
+      lifeChipPet: '병원 PET 촬영',
+      lifeChipGold: '황금·차 배터리',
+      lifeChipDiff: '공기청정·금융',
+      lifeTourOff: '자동 투어: 꺼짐',
       p1t: '광전 효과 (노벨상)',
       p1d: '태양광 패널과 스마트폰 카메라 이미지 센서의 핵심 원리',
       p2t: '원자의 실재 확정',
@@ -177,6 +216,24 @@
       p7d: '13억 광년 밖 블랙홀 충돌이 만든 시공간의 잔물결 포착',
       p8t: '블랙홀 그림자 촬영',
       p8d: '인류 최초로 사건의 지평선 주변 빛의 고리를 직접 촬영',
+      l1Tag: '특수 + 일반 상대성 이론',
+      l1Title: '스마트폰 GPS · 내비게이션',
+      l1Desc: '위성 시계의 하루 +38μs 오차를 보정해 3m 정밀도로 길을 안내합니다.',
+      l2Tag: '광전 효과 · 1905',
+      l2Title: '태양광 패널 · 폰 카메라 · 자동문',
+      l2Desc: '빛 알갱이(광자)가 전자를 튕겨내 전기를 만들고 사진을 찍습니다.',
+      l3Tag: '유도 방출 · 1917',
+      l3Title: '광통신 인터넷 · 바코드 · 페이스ID',
+      l3Desc: '아인슈타인이 예언한 레이저 빛이 전 세계 초고속 인터넷을 실어 나릅니다.',
+      l4Tag: '질량-에너지 등가 · E=mc²',
+      l4Title: '병원 PET 암 정밀 진단',
+      l4Desc: '반물질 추적자가 소멸하며 내는 감마선 쌍으로 암세포를 3D로 찾습니다.',
+      l5Tag: '상대론적 전자 속도',
+      l5Title: '금이 노란 이유 & 자동차 배터리',
+      l5Desc: '광속에 가까운 전자가 금을 노랗게 빛내고 납축전지 전압의 80%를 만듭니다.',
+      l6Tag: '브라운 운동 · 1905',
+      l6Title: 'HEPA 공기청정기 · 신약 · 금융공학',
+      l6Desc: '무작위 확산 수학이 초미세먼지 포집, 약물 전달, 옵션 가격 모델에 쓰입니다.',
       prev: '← 이전 막',
     },
   };
@@ -220,6 +277,11 @@
   const gpsOffBtn = document.getElementById('gps-off');
   const gpsDriftBadge = document.getElementById('gps-drift-badge');
   const gpsResetBtn = document.getElementById('gps-reset');
+
+  // 제8막 컨트롤 (생활 속 적용 사례)
+  const lifeBtns = document.querySelectorAll('.life-m-btn');
+  const lifeCards = document.querySelectorAll('.life-card');
+  const lifeTourBtn = document.getElementById('life-tour');
 
   // =========================================================================
   // 2. 천문관 색상 팔레트 & 공용 유틸
@@ -643,6 +705,16 @@
     pulsePhase: 0,
   };
 
+  // 제8막: 생활 속 아인슈타인 사례 시각화
+  const LIFE_ORDER = ['gps', 'solar', 'laser', 'pet', 'gold', 'diffusion'];
+  const actLife = {
+    activeId: 'gps',
+    hoverId: null,
+    time: 0,
+    autoTour: false,
+    tourTimer: 0,
+  };
+
   // =========================================================================
   // 7. 언어 전환 & 막 전환 & 서사 카피 업데이트
   // =========================================================================
@@ -653,6 +725,7 @@
     else if (n === 4) btnNext.textContent = L('Act 5: Light Quanta (Photoelectric) →', '제5막: 빛의 알갱이 (광전효과) →');
     else if (n === 5) btnNext.textContent = L('Act 6: Proof of Atoms (Brownian) →', '제6막: 원자의 증명 (브라운운동) →');
     else if (n === 6) btnNext.textContent = L('Act 7: GPS in Your Pocket →', '제7막: 내 손안의 GPS 증명 →');
+    else if (n === 7) btnNext.textContent = L('Act 8: Einstein in Daily Life →', '제8막: 우리 생활 속 아인슈타인 →');
     else btnNext.textContent = L('Replay from Act 1 ↺', '제1막부터 다시 체험 ↺');
   }
 
@@ -674,6 +747,7 @@
     langLabel.textContent = currentLang === 'en' ? '한국어' : 'EN';
     btnLang.title = currentLang === 'en' ? '한국어로 전환' : 'Switch to English';
     soundLabel.textContent = sound.enabled ? L('Sound On', '소리 켜짐') : L('Sound Off', '소리 꺼짐');
+    updateLifeTourBtn();
     updateNextBtnLabel(currentAct);
 
     updateAct1Copy();
@@ -683,6 +757,7 @@
     updatePeCopy();
     updateBmCopy();
     updateAct4Copy();
+    updateLifeCopy();
   }
 
   btnLang.addEventListener('click', () => {
@@ -700,9 +775,10 @@
     });
     ctrlPanels.forEach((p, idx) => p.classList.toggle('is-hidden', idx + 1 !== n));
     proofStrip.classList.toggle('is-hidden', n !== 7);
+    lifeStrip.classList.toggle('is-hidden', n !== 8);
 
     btnPrev.disabled = n === 1;
-    stageCanvas.style.cursor = n === 4 ? 'pointer' : 'default';
+    stageCanvas.style.cursor = (n === 4 || n === 8) ? 'pointer' : 'default';
     updateNextBtnLabel(n);
 
     if (n === 1) {
@@ -721,8 +797,10 @@
     } else if (n === 6) {
       if (!actBm.initialized) initBm();
       updateBmCopy();
-    } else {
+    } else if (n === 7) {
       updateAct4Copy();
+    } else {
+      updateLifeCopy();
     }
   }
 
@@ -1081,12 +1159,122 @@
     }
   }
 
+  function updateLifeTourBtn() {
+    lifeTourBtn.classList.toggle('is-selected', actLife.autoTour);
+    lifeTourBtn.setAttribute('aria-pressed', String(actLife.autoTour));
+    lifeTourBtn.textContent = actLife.autoTour
+      ? L('Auto Tour: ON', '자동 투어: 켜짐')
+      : L('Auto Tour: OFF', '자동 투어: 꺼짐');
+  }
+
+  function selectLifeCase(id, fromUser = true) {
+    if (!LIFE_ORDER.includes(id)) return;
+    actLife.activeId = id;
+    if (fromUser) {
+      actLife.autoTour = false;
+      actLife.tourTimer = 0;
+      updateLifeTourBtn();
+      sound.playTick(620, 0.04);
+    }
+    lifeBtns.forEach((b) => b.classList.toggle('is-selected', b.getAttribute('data-life-id') === id));
+    lifeCards.forEach((c) => c.classList.toggle('is-selected', c.getAttribute('data-life-id') === id));
+    updateLifeCopy();
+  }
+
+  function updateLifeCopy() {
+    if (currentAct !== 8) return;
+    actKicker.textContent = L(
+      'Act 8 · Einstein’s Physics in Everyday Life',
+      '제8막 · 우리 일상 곳곳에 살아 숨 쉬는 아인슈타인의 이론'
+    );
+    const id = actLife.activeId;
+    if (id === 'gps') {
+      actTitle.textContent = L(
+        'Every time you open Maps or hail a ride, Relativity keeps you on the road',
+        '지도를 열고 택시를 부를 때마다 상대성 이론이 내 위치를 지켜줍니다'
+      );
+      actSubtitle.innerHTML = L(
+        'Click any glowing landmark on the city map or cards below to inspect the hidden Einstein physics inside.',
+        '도시 지도 위의 빛나는 아이콘이나 아래 카드를 클릭해 우리 생활 속 숨겨진 아인슈타인의 원리를 확인해 보세요.'
+      );
+      insightText.innerHTML = L(
+        'GPS satellites must adjust atomic clocks by <strong>+38 microseconds daily</strong> for Special &amp; General Relativity — without it, navigation, aviation, and financial timestamps would fail within hours.',
+        'GPS 위성 원자시계는 특수·일반 상대성 이론에 따라 매일 <strong>+38마이크로초</strong>를 보정합니다. 이 보정이 없다면 내비게이션·항공 관제·금융 거래 시각 동기화가 하루 만에 무너집니다.'
+      );
+    } else if (id === 'solar') {
+      actTitle.textContent = L(
+        'Solar panels, smartphone cameras & automatic doors all run on the Photoelectric Effect',
+        '태양광 패널, 스마트폰 카메라, 자동문 센서 — 모두 광전 효과로 작동합니다'
+      );
+      actSubtitle.innerHTML = L(
+        'Einstein’s 1905 Nobel-winning photon theory explains how light turns directly into electric signals.',
+        '아인슈타인에게 1921년 노벨상을 안긴 광전 효과가 빛을 곧바로 전기와 디지털 사진으로 바꿉니다.'
+      );
+      insightText.innerHTML = L(
+        'Every pixel in your phone’s CMOS camera and every cell on a rooftop solar panel counts individual <strong>photons knocking electrons loose</strong> — turning sunlight into power and scenes into photos.',
+        '스마트폰 카메라의 수천만 화소(CMOS)와 지붕 위 태양광 패널은 모두 <strong>광자 알갱이가 전자를 튕겨내는 원리</strong>로 햇빛을 전기로, 풍경을 사진으로 바꿉니다.'
+      );
+    } else if (id === 'laser') {
+      actTitle.textContent = L(
+        'Fiber-optic internet, checkout barcodes & Face ID exist thanks to Einstein’s 1917 Laser theory',
+        '초고속 광인터넷, 마트 바코드, 스마트폰 페이스ID — 1917년 유도 방출 이론의 산물'
+      );
+      actSubtitle.innerHTML = L(
+        'In 1917 Einstein discovered <strong>stimulated emission</strong> — how one photon clones itself into an aligned laser beam.',
+        '1917년 아인슈타인이 발견한 <strong>유도 방출</strong>이 40여 년 뒤 레이저로 탄생해 현대 정보 사회를 열었습니다.'
+      );
+      insightText.innerHTML = L(
+        'Undersea fiber-optic cables shoot billions of <strong>laser light pulses per second</strong> across oceans. Supermarket scanners, LASIK eye surgery, and Face ID 3D dot projectors all rely on Einstein’s laser equations.',
+        '해저 광케이블 속 초당 수십억 번의 <strong>레이저 펄스</strong>가 전 세계 인터넷을 연결합니다. 마트 바코드 리더, 라식 수술, 페이스ID 적외선 스캐너도 모두 아인슈타인의 레이저 원리입니다.'
+      );
+    } else if (id === 'pet') {
+      actTitle.textContent = L(
+        'Hospital PET scanners use E = mc² and antimatter to spot cancer early',
+        '병원의 PET 암 정밀 검사는 E = mc²와 반물질 소멸 빛을 이용합니다'
+      );
+      actSubtitle.innerHTML = L(
+        'Inside the scanner ring, harmless positron tracers meet electrons and turn 100% into twin gamma rays.',
+        '몸속에 주입한 안전한 양전자 추적자가 전자와 만나 100% 순수 감마선 두 줄기로 바뀌며 암세포 위치를 비춥니다.'
+      );
+      insightText.innerHTML = L(
+        'When a positron (e⁺) meets an electron (e⁻), <strong>E = mc²</strong> turns their mass into two 511 keV gamma photons flying in exact opposite directions (180°), letting doctors pinpoint tumors in 3D.',
+        '양전자(e⁺)와 전자(e⁻)가 만나면 <strong>E = mc²</strong>에 따라 질량이 정확히 반대 방향(180°)으로 날아가는 511 keV 감마선 쌍으로 바뀌고, 원형 검출기가 이를 포착해 암세포를 3D로 찾아냅니다.'
+      );
+    } else if (id === 'gold') {
+      actTitle.textContent = L(
+        'Why gold shines yellow — and why your car battery starts the engine',
+        '금이 은빛이 아니라 황금빛인 이유, 그리고 자동차 배터리의 비밀'
+      );
+      actSubtitle.innerHTML = L(
+        'Heavy atoms like gold and lead accelerate inner electrons to <strong>~58% of light speed</strong>, changing their color and voltage!',
+        '금(Au)과 납(Pb) 같은 무거운 원자 속 전자는 <strong>빛 속도의 약 58%</strong>로 돌며 색깔과 전압 자체를 바꿉니다.'
+      );
+      insightText.innerHTML = L(
+        'Without Special Relativity, gold’s electrons would reflect all visible light and <strong>gold would look silvery like aluminum</strong>. Even a 12V lead-acid car battery gets roughly <strong>80% of its voltage</strong> from relativistic electrons!',
+        '특수 상대성 이론이 없다면 금은 파란빛을 흡수하지 못해 <strong>알루미늄이나 은처럼 회백색</strong>으로 보였을 것입니다. 심지어 자동차 12V 납축전지 전압의 <strong>약 80%</strong>도 납 원자의 상대론적 전자 효과 덕분입니다!'
+      );
+    } else {
+      actTitle.textContent = L(
+        'HEPA air purifiers, targeted medicine & stock markets run on Brownian Motion math',
+        '공기청정기 HEPA 필터, 신약 전달, 그리고 주식 시장 모델까지 — 브라운 운동의 수학'
+      );
+      actSubtitle.innerHTML = L(
+        'Einstein’s 1905 diffusion equation predicts how microscopic particles zig-zag through air, blood, and markets.',
+        '1905년 아인슈타인이 세운 확산 방정식은 공기·혈액 속 초미세 입자부터 금융 시장 변동성까지 예측합니다.'
+      );
+      insightText.innerHTML = L(
+        'Ultrafine dust particles (PM0.1) are trapped by <strong>HEPA air purifiers</strong> precisely because Brownian jitter makes them slam into filter fibers. The same random-walk equation underpins <strong>modern financial pricing (Black–Scholes)</strong>.',
+        '초미세먼지(0.1μm 이하)가 <strong>HEPA 공기청정기</strong> 섬유에 촘촘히 걸리는 이유는 바로 브라운 운동의 지그재그 충돌 때문입니다. 같은 무작위 보행 수학이 현대 <strong>금융공학(블랙-숄즈 모델)</strong>의 기초가 되었습니다.'
+      );
+    }
+  }
+
   // =========================================================================
   // 8. 이벤트 바인딩
   // =========================================================================
   actBtns.forEach((b, i) => b.addEventListener('click', () => goAct(i + 1)));
   btnPrev.addEventListener('click', () => { if (currentAct > 1) goAct(currentAct - 1); });
-  btnNext.addEventListener('click', () => { goAct(currentAct < 7 ? currentAct + 1 : 1); });
+  btnNext.addEventListener('click', () => { goAct(currentAct < 8 ? currentAct + 1 : 1); });
 
   // 제1막 이벤트
   s1Speed.addEventListener('input', () => {
@@ -1179,12 +1367,19 @@
     seedAct3();
   });
 
-  // 제4막 캔버스 클릭 -> 행성 굴리기
+  // 제4막(행성 굴리기) & 제8막(생활 속 핫스팟 클릭) 캔버스 인터랙션
   stageCanvas.addEventListener('pointerdown', (e) => {
-    if (currentAct !== 4) return;
     const rect = stageCanvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
+
+    if (currentAct === 8) {
+      const hit = findLifeHotspot(sx, sy);
+      if (hit) selectLifeCase(hit.id, true);
+      return;
+    }
+
+    if (currentAct !== 4) return;
     const p = getAct3Proj();
     const wx = Math.max(-2.8, Math.min(2.8, (sx - p.cx) / p.scaleX));
     const wy = Math.max(-1.8, Math.min(1.8, (sy - p.cy) / p.scaleY));
@@ -1201,6 +1396,14 @@
     });
     if (act3.marbles.length > 7) act3.marbles.shift();
     sound.playTick(540, 0.04);
+  });
+
+  stageCanvas.addEventListener('pointermove', (e) => {
+    if (currentAct !== 8) return;
+    const rect = stageCanvas.getBoundingClientRect();
+    const hit = findLifeHotspot(e.clientX - rect.left, e.clientY - rect.top);
+    actLife.hoverId = hit ? hit.id : null;
+    stageCanvas.style.cursor = hit ? 'pointer' : 'default';
   });
 
   // 제5막 이벤트 (광전 효과)
@@ -1268,6 +1471,20 @@
   gpsResetBtn.addEventListener('click', () => {
     act4.hours = 0;
     updateAct4Copy();
+  });
+
+  // 제8막 생활 속 적용 사례 이벤트
+  lifeBtns.forEach((b) => {
+    b.addEventListener('click', () => selectLifeCase(b.getAttribute('data-life-id'), true));
+  });
+  lifeCards.forEach((c) => {
+    c.addEventListener('click', () => selectLifeCase(c.getAttribute('data-life-id'), true));
+  });
+  lifeTourBtn.addEventListener('click', () => {
+    actLife.autoTour = !actLife.autoTour;
+    actLife.tourTimer = 0;
+    updateLifeTourBtn();
+    sound.playTick(actLife.autoTour ? 680 : 420, 0.04);
   });
 
   // =========================================================================
@@ -3235,6 +3452,611 @@
   }
 
   // =========================================================================
+  // 12E. 제8막 렌더링: 우리 생활 속 아인슈타인 (인터랙티브 도시 맵 + 원리 줌인)
+  // =========================================================================
+  function getLifeGeom() {
+    const wide = W >= 640;
+    const mapX = 16;
+    const mapY = 16;
+    const mapW = wide ? Math.floor(W * 0.565) - 16 : W - 32;
+    const mapH = wide ? H - 32 : H - 122;
+    const panelX = wide ? mapX + mapW + 14 : 16;
+    const panelY = wide ? 16 : mapY + mapH + 10;
+    const panelW = wide ? W - panelX - 16 : W - 32;
+    const panelH = wide ? H - 32 : H - panelY - 12;
+    return { wide, mapX, mapY, mapW, mapH, panelX, panelY, panelW, panelH };
+  }
+
+  function getLifeHotspots() {
+    const g = getLifeGeom();
+    const { mapX, mapY, mapW, mapH } = g;
+    return [
+      { id: 'gps',       x: mapX + mapW * 0.20, y: mapY + mapH * 0.30, color: PAL.cyan,   shortEn: 'GPS · Phone', shortKo: 'GPS · 폰' },
+      { id: 'solar',     x: mapX + mapW * 0.50, y: mapY + mapH * 0.28, color: PAL.gold,   shortEn: 'Solar · Cam', shortKo: '태양광·카메라' },
+      { id: 'laser',     x: mapX + mapW * 0.81, y: mapY + mapH * 0.30, color: PAL.violet, shortEn: 'Laser · Net', shortKo: '광통신·레이저' },
+      { id: 'pet',       x: mapX + mapW * 0.20, y: mapY + mapH * 0.72, color: PAL.amber,  shortEn: 'PET Scan',    shortKo: '병원 PET' },
+      { id: 'gold',      x: mapX + mapW * 0.50, y: mapY + mapH * 0.74, color: PAL.gold,   shortEn: 'Gold · Car',  shortKo: '황금·배터리' },
+      { id: 'diffusion', x: mapX + mapW * 0.81, y: mapY + mapH * 0.72, color: PAL.green,  shortEn: 'HEPA · Fin',  shortKo: '공기청정·금융' },
+    ];
+  }
+
+  function findLifeHotspot(sx, sy) {
+    const spots = getLifeHotspots();
+    for (const s of spots) {
+      if (Math.hypot(sx - s.x, sy - s.y) <= 38) return s;
+    }
+    return null;
+  }
+
+  function getLifeMeta(id) {
+    const map = {
+      gps: {
+        color: PAL.cyan,
+        theory: L('SPECIAL + GENERAL RELATIVITY', '특수 + 일반 상대성 이론'),
+        title: L('Smartphone GPS & Maps', '스마트폰 GPS · 내비게이션'),
+        how: L('Compensates +38μs/day clock speed-up', '위성 시계 하루 +38μs 오차 실시간 보정'),
+        without: L('Without it: Maps drift 11.4 km/day', '없다면: 내비 위치가 하루 11.4km 이탈'),
+      },
+      solar: {
+        color: PAL.gold,
+        theory: L('PHOTOELECTRIC EFFECT · 1905', '광전 효과 · 1905 노벨상'),
+        title: L('Solar Roofs & Phone Cameras', '태양광 패널 · 스마트폰 카메라'),
+        how: L('Photons knock electrons free in silicon', '빛 알갱이(광자)가 실리콘 전자를 방출'),
+        without: L('Without it: No solar cells or CMOS cams', '없다면: 태양광 발전·디지털 카메라 불가'),
+      },
+      laser: {
+        color: PAL.violet,
+        theory: L('STIMULATED EMISSION · 1917', '유도 방출 · 1917 레이저 이론'),
+        title: L('Fiber Internet, Barcodes & Face ID', '광인터넷 · 바코드 · 페이스ID'),
+        how: L('1 photon clones into coherent laser beam', '광자 1개가 정렬된 레이저 빛으로 증폭'),
+        without: L('Without it: No fiber web or barcode scan', '없다면: 초고속 광인터넷·바코드 스캔 불가'),
+      },
+      pet: {
+        color: PAL.amber,
+        theory: L('MASS–ENERGY · E = mc²', '질량-에너지 등가 · E = mc²'),
+        title: L('Hospital PET Cancer Imaging', '병원 PET 암 정밀 진단'),
+        how: L('e⁺ + e⁻ annihilate into twin 180° γ-rays', '양전자+전자 소멸 → 180° 감마선 쌍 방출'),
+        without: L('Without it: No 3D metabolic tumor scans', '없다면: 초기 암세포 3D 대사 촬영 불가'),
+      },
+      gold: {
+        color: PAL.gold,
+        theory: L('RELATIVISTIC ELECTRONS · 0.58c', '상대론적 전자 속도 · 광속 58%'),
+        title: L('Yellow Gold & 12V Car Battery', '금이 노란 이유 · 자동차 배터리'),
+        how: L('Heavy gold atoms absorb blue, reflect gold', '무거운 금 원자가 파란빛 흡수 → 황금빛 반사'),
+        without: L('Without it: Gold turns silver; battery 2.4V', '없다면: 금은 은빛·차 배터리는 2.4V로 급감'),
+      },
+      diffusion: {
+        color: PAL.green,
+        theory: L('BROWNIAN MOTION · 1905', '브라운 운동 · 1905 확산 이론'),
+        title: L('HEPA Air Filters & Finance Math', 'HEPA 공기청정기 · 금융공학'),
+        how: L('Random kicks trap PM0.1 dust & model risk', '무작위 충돌로 초미세먼지 포집·시장 예측'),
+        without: L('Without it: Ultrafine dust slips past filters', '없다면: 초미세먼지 포집·옵션 모델 부재'),
+      },
+    };
+    return map[id] || map.gps;
+  }
+
+  function stepLife(dt) {
+    actLife.time += dt;
+    if (actLife.autoTour) {
+      actLife.tourTimer += dt;
+      if (actLife.tourTimer >= 4.2) {
+        actLife.tourTimer = 0;
+        const idx = (LIFE_ORDER.indexOf(actLife.activeId) + 1) % LIFE_ORDER.length;
+        selectLifeCase(LIFE_ORDER[idx], false);
+      }
+    }
+  }
+
+  function drawLifeIcon(id, cx, cy, color) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (id === 'gps') {
+      // 위성 아이콘
+      ctx.strokeRect(cx - 11, cy - 3, 6, 6);
+      ctx.strokeRect(cx + 5, cy - 3, 6, 6);
+      ctx.fillRect(cx - 3, cy - 4, 6, 8);
+      ctx.beginPath();
+      ctx.arc(cx, cy + 7, 4, 0.2 * Math.PI, 0.8 * Math.PI);
+      ctx.stroke();
+    } else if (id === 'solar') {
+      // 태양 + 패널 격자
+      ctx.beginPath();
+      ctx.arc(cx - 5, cy - 5, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeRect(cx - 5, cy + 1, 13, 8);
+      ctx.beginPath();
+      ctx.moveTo(cx + 1.5, cy + 1); ctx.lineTo(cx + 1.5, cy + 9);
+      ctx.moveTo(cx - 5, cy + 5); ctx.lineTo(cx + 8, cy + 5);
+      ctx.stroke();
+    } else if (id === 'laser') {
+      // 레이저 빔 + 광섬유
+      ctx.beginPath();
+      ctx.moveTo(cx - 10, cy + 4); ctx.lineTo(cx + 9, cy - 5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 9, cy - 5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy - 5); ctx.lineTo(cx + 9, cy + 5);
+      ctx.globalAlpha = 0.55;
+      ctx.stroke();
+    } else if (id === 'pet') {
+      // PET 원형 스캐너 + 의료 십자
+      ctx.beginPath();
+      ctx.arc(cx, cy, 9.5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy); ctx.lineTo(cx + 4, cy);
+      ctx.moveTo(cx, cy - 4); ctx.lineTo(cx, cy + 4);
+      ctx.stroke();
+    } else if (id === 'gold') {
+      // 반지/원자 궤도
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 10, 4.5, -0.45, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 10, 4.5, 0.45, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      // 공기 파동 / 확산 경로
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy + 4);
+      ctx.lineTo(cx - 4, cy - 3);
+      ctx.lineTo(cx + 1, cy + 2);
+      ctx.lineTo(cx + 6, cy - 5);
+      ctx.lineTo(cx + 10, cy - 1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx + 10, cy - 1, 2.4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawLifeMiniSim(id, bx, by, bw, bh, color) {
+    const t = actLife.time;
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 9, 22, 0.90)';
+    ctx.strokeStyle = color + '44';
+    ctx.lineWidth = 1.2;
+    rrect(bx, by, bw, bh, 12);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    rrect(bx + 1, by + 1, bw - 2, bh - 2, 11);
+    ctx.clip();
+
+    const cx = bx + bw / 2;
+    const cy = by + bh / 2;
+
+    if (id === 'gps') {
+      // 상단 위성 -> 하단 차량/스마트폰으로 전파 파동 + "+38μs/day"
+      const satX = cx + Math.sin(t * 1.1) * (bw * 0.24);
+      const satY = by + 24;
+      const carY = by + bh - 24;
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(bx + 20, carY); ctx.lineTo(bx + bw - 20, carY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 0.9 + i / 3) % 1;
+        const px = satX + (cx - satX) * ph;
+        const py = satY + (carY - satY) * ph;
+        ctx.strokeStyle = PAL.cyan;
+        ctx.globalAlpha = 1 - ph;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(px, py, 6 + ph * 12, 0.15 * Math.PI, 0.85 * Math.PI);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = PAL.gold;
+      ctx.fillRect(satX - 6, satY - 4, 12, 8);
+      ctx.fillStyle = PAL.cyan;
+      ctx.fillRect(satX - 18, satY - 3, 10, 6);
+      ctx.fillRect(satX + 8, satY - 3, 10, 6);
+
+      drawGlowOrb(cx, carY, 6, PAL.green);
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.green;
+      ctx.textAlign = 'right';
+      ctx.fillText('+38 μs/day → 3m', bx + bw - 12, by + bh - 10);
+    } else if (id === 'solar') {
+      // 광자 알갱이 -> 실리콘 패널 -> 전자 흐름 -> 충전 배터리
+      const panX = cx - 10;
+      ctx.strokeStyle = '#94a3b8';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(panX - 18, by + 26);
+      ctx.lineTo(panX + 12, by + bh - 20);
+      ctx.lineTo(panX + 24, by + bh - 24);
+      ctx.lineTo(panX - 6, by + 22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      for (let i = 0; i < 4; i++) {
+        const ph = (t * 0.85 + i * 0.25) % 1;
+        const sx = bx + 18 + ph * (panX - bx - 22);
+        const sy = by + 18 + i * 16 + ph * 22;
+        drawGlowOrb(sx, sy, 3.6, PAL.gold);
+
+        const ex = panX + 16 + ph * (bw - (panX - bx) - 60);
+        const ey = cy + (i - 1.5) * 14;
+        drawGlowOrb(ex, ey, 3.2, PAL.cyan);
+      }
+
+      // 배터리 아이콘
+      const batX = bx + bw - 38;
+      const batY = cy - 18;
+      ctx.strokeStyle = PAL.green;
+      ctx.lineWidth = 1.8;
+      rrect(batX, batY, 22, 36, 4);
+      ctx.stroke();
+      const chg = 0.35 + 0.6 * ((Math.sin(t * 2.2) + 1) * 0.5);
+      ctx.fillStyle = PAL.green;
+      rrect(batX + 3, batY + 3 + (1 - chg) * 30, 16, chg * 30, 2);
+      ctx.fill();
+    } else if (id === 'laser') {
+      // 1 광자 -> 들뜬 원자 충돌 -> 2 -> 4 정렬된 레이저 빔
+      const atomsX = [bx + bw * 0.26, bx + bw * 0.48, bx + bw * 0.70];
+      for (const ax of atomsX) {
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.45)';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.arc(ax, cy, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        drawGlowOrb(ax, cy, 4, PAL.violet);
+      }
+      // 증폭되는 일관성 빔
+      const beamPh = (t * 1.1) % 1;
+      const headX = bx + 14 + beamPh * (bw - 24);
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const offsets = headX > atomsX[2] ? [-14, -7, 0, 7, 14] : headX > atomsX[1] ? [-8, 0, 8] : headX > atomsX[0] ? [-4, 4] : [0];
+      for (const dy of offsets) {
+        ctx.strokeStyle = PAL.cyan;
+        ctx.shadowColor = PAL.violet;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.max(bx + 12, headX - 58), cy + dy);
+        ctx.lineTo(headX, cy + dy);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.violet;
+      ctx.textAlign = 'center';
+      ctx.fillText('1 → 2 → 4 → Laser Beam', cx, by + bh - 10);
+    } else if (id === 'pet') {
+      // 원형 PET 검출기 링 + 중심 소멸 -> 180도 반대 감마선 2줄기
+      const ringR = Math.min(bw, bh) * 0.38;
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const cyc = (t * 0.85) % 1;
+      const ang = Math.floor(t * 0.85) * 0.9 + 0.35;
+      if (cyc < 0.35) {
+        const d = (1 - cyc / 0.35) * 26;
+        drawGlowOrb(cx - d, cy, 4.5, PAL.cyan);
+        drawGlowOrb(cx + d, cy, 4.5, PAL.violet);
+      } else {
+        const p = (cyc - 0.35) / 0.65;
+        const rRay = Math.min(1, p * 1.25) * ringR;
+        const dx = Math.cos(ang) * rRay;
+        const dy = Math.sin(ang) * rRay;
+        ctx.strokeStyle = PAL.gold;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.stroke();
+        drawGlowOrb(cx + dx, cy + dy, 4.5, PAL.amber);
+        drawGlowOrb(cx - dx, cy - dy, 4.5, PAL.amber);
+        if (p > 0.72) {
+          drawGlowOrb(cx + Math.cos(ang) * ringR, cy + Math.sin(ang) * ringR, 7, PAL.gold);
+          drawGlowOrb(cx - Math.cos(ang) * ringR, cy - Math.sin(ang) * ringR, 7, PAL.gold);
+        }
+      }
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.amber;
+      ctx.textAlign = 'right';
+      ctx.fillText('e⁺+e⁻ → 2γ (180°)', bx + bw - 10, by + bh - 10);
+    } else if (id === 'gold') {
+      // 금 원자핵 + 상대론적 전자 궤도(0.58c) + 파란빛 흡수 / 황금빛 반사
+      const ax = cx + 10;
+      const ay = cy + 6;
+      drawGlowOrb(ax, ay, 8, PAL.gold);
+      ctx.strokeStyle = 'rgba(246, 196, 83, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(ax, ay, 30, 13, 0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.ellipse(ax, ay, 30, 13, -0.35, 0, Math.PI * 2);
+      ctx.stroke();
+      const ex = ax + Math.cos(t * 5.5) * 30;
+      const ey = ay + Math.sin(t * 5.5) * 13;
+      drawGlowOrb(ex, ey, 3.6, PAL.cyan);
+
+      // 좌측에서 들어오는 파란빛 (흡수됨) & 반사되는 황금빛
+      const inPh = (t * 1.1) % 1;
+      const bx1 = bx + 16 + inPh * (ax - bx - 34);
+      const by1 = by + 22 + inPh * (ay - by - 26);
+      drawGlowOrb(bx1, by1, 4, '#38bdf8');
+
+      const outX = ax + 14 + inPh * (bx + bw - ax - 28);
+      const outY = ay - 4 - inPh * 28;
+      drawGlowOrb(outX, outY, 4.5, PAL.gold);
+
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, monospace';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = PAL.cyan;
+      ctx.fillText(L('Blue absorbed', '파란빛 흡수'), bx + 10, by + 18);
+      ctx.textAlign = 'right';
+      ctx.fillStyle = PAL.gold;
+      ctx.fillText(L('Gold reflected!', '황금빛 반사!'), bx + bw - 10, by + 18);
+    } else {
+      // HEPA 섬유에 포집되는 초미세 입자 + 우측 랜덤워크 금융 그래프
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      ctx.lineWidth = 2;
+      for (let f = 0; f < 3; f++) {
+        const fx = bx + 34 + f * 32;
+        ctx.beginPath();
+        ctx.moveTo(fx, by + 12);
+        ctx.lineTo(fx - 12, by + bh - 12);
+        ctx.stroke();
+      }
+      for (let p = 0; p < 7; p++) {
+        const px = bx + 20 + ((p * 29 + t * 22) % 90);
+        const py = cy + Math.sin(t * 4.5 + p * 2.1) * 30 + Math.cos(t * 7 + p) * 6;
+        drawGlowOrb(px, py, 3, PAL.green);
+      }
+      // 우측 미니 랜덤 워크 차트
+      const gx = cx + 12;
+      const gw = bw / 2 - 24;
+      ctx.strokeStyle = PAL.gold;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i <= 24; i++) {
+        const u = i / 24;
+        const x = gx + u * gw;
+        const y = cy + Math.sin(u * 12 + t * 1.4) * 14 + Math.cos(u * 27 + t * 2.1) * 9 - u * 12;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.font = '700 10.5px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = PAL.green;
+      ctx.textAlign = 'left';
+      ctx.fillText('HEPA Filter', bx + 10, by + bh - 10);
+      ctx.fillStyle = PAL.gold;
+      ctx.textAlign = 'right';
+      ctx.fillText('Random Walk', bx + bw - 10, by + bh - 10);
+    }
+
+    ctx.restore();
+  }
+
+  function drawLife() {
+    const g = getLifeGeom();
+    const spots = getLifeHotspots();
+    const active = spots.find((s) => s.id === actLife.activeId) || spots[0];
+    const meta = getLifeMeta(active.id);
+    const t = actLife.time;
+
+    // ---------- 좌측: 아인슈타인 생활 도시 인터랙티브 맵 ----------
+    ctx.save();
+    const skyGrad = ctx.createLinearGradient(g.mapX, g.mapY, g.mapX, g.mapY + g.mapH);
+    skyGrad.addColorStop(0, 'rgba(13, 24, 58, 0.92)');
+    skyGrad.addColorStop(0.58, 'rgba(9, 17, 40, 0.92)');
+    skyGrad.addColorStop(1, 'rgba(6, 11, 26, 0.96)');
+    ctx.fillStyle = skyGrad;
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
+    ctx.lineWidth = 1.4;
+    rrect(g.mapX, g.mapY, g.mapW, g.mapH, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    rrect(g.mapX + 1, g.mapY + 1, g.mapW - 2, g.mapH - 2, 15);
+    ctx.clip();
+
+    // 은은한 하늘 궤도 호선 & 태양 빛
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+    ctx.setLineDash([4, 6]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(g.mapX + g.mapW * 0.5, g.mapY + g.mapH * 0.85, g.mapW * 0.55, g.mapH * 0.72, 0, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 도시 실루엣 스카이라인 (배경 레이어)
+    const baseY = g.mapY + g.mapH - 18;
+    ctx.fillStyle = 'rgba(15, 27, 58, 0.62)';
+    const bldgs = [
+      [0.05, 0.14, 0.24], [0.22, 0.16, 0.34], [0.42, 0.17, 0.28],
+      [0.62, 0.14, 0.38], [0.79, 0.16, 0.26],
+    ];
+    for (const [bxF, bwF, bhF] of bldgs) {
+      const bx = g.mapX + g.mapW * bxF;
+      const bw = g.mapW * bwF;
+      const bh = g.mapH * bhF;
+      rrect(bx, baseY - bh, bw, bh + 18, 6);
+      ctx.fill();
+    }
+
+    // 수평 도시 빛의 도로선
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(g.mapX, baseY);
+    ctx.lineTo(g.mapX + g.mapW, baseY);
+    ctx.stroke();
+
+    // 노드 간 은은한 별자리 연결선
+    const edges = [[0, 1], [1, 2], [3, 4], [4, 5], [0, 3], [1, 4], [2, 5]];
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    ctx.lineWidth = 1.2;
+    for (const [a, b] of edges) {
+      ctx.beginPath();
+      ctx.moveTo(spots[a].x, spots[a].y);
+      ctx.lineTo(spots[b].x, spots[b].y);
+      ctx.stroke();
+    }
+
+    // 6개 인터랙티브 핫스팟 렌더링
+    for (const s of spots) {
+      const isAct = s.id === actLife.activeId;
+      const isHov = s.id === actLife.hoverId;
+      const rNode = isAct ? 25 : isHov ? 23 : 20;
+
+      // 활성 파동 링
+      if (isAct) {
+        const pulse = (t * 0.75) % 1;
+        ctx.save();
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = (1 - pulse) * 0.65;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, rNode + 4 + pulse * 18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 노드 외곽 블룸
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      const ng = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, rNode * (isAct ? 2.2 : 1.5));
+      ng.addColorStop(0, s.color + (isAct ? '66' : '2a'));
+      ng.addColorStop(1, s.color + '00');
+      ctx.fillStyle = ng;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, rNode * (isAct ? 2.2 : 1.5), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // 원형 노드 배지
+      ctx.fillStyle = isAct ? 'rgba(16, 31, 68, 0.96)' : 'rgba(10, 18, 42, 0.88)';
+      ctx.strokeStyle = isAct ? s.color : (isHov ? s.color + 'bb' : 'rgba(148, 163, 184, 0.36)');
+      ctx.lineWidth = isAct ? 2.4 : 1.5;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, rNode, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      drawLifeIcon(s.id, s.x, s.y, isAct || isHov ? s.color : '#cbd5e1');
+
+      // 하단 컴팩트 라벨 필
+      const lbl = L(s.shortEn, s.shortKo);
+      ctx.font = isAct ? '700 11.5px "Pretendard", system-ui, sans-serif' : '600 11px "Pretendard", system-ui, sans-serif';
+      const lw = ctx.measureText(lbl).width + 14;
+      const ly = s.y + rNode + 8;
+      ctx.fillStyle = isAct ? 'rgba(8, 16, 38, 0.95)' : 'rgba(6, 11, 26, 0.78)';
+      ctx.strokeStyle = isAct ? s.color : 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 1;
+      rrect(s.x - lw / 2, ly, lw, 22, 999);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = isAct ? '#ffffff' : PAL.muted;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(lbl, s.x, ly + 11.5);
+      ctx.textBaseline = 'alphabetic';
+    }
+
+    // 상단 좌측 안내 문구
+    ctx.font = '600 11px "Pretendard", system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.82)';
+    ctx.textAlign = 'left';
+    ctx.fillText(L('EINSTEIN EVERYDAY MAP · CLICK ANY ICON', '생활 속 아인슈타인 지도 · 아이콘을 클릭하세요'), g.mapX + 14, g.mapY + 22);
+    ctx.restore();
+
+    // ---------- 우측(또는 하단): 실시간 작동 원리 줌인 패널 ----------
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 18, 40, 0.90)';
+    ctx.strokeStyle = meta.color + '55';
+    ctx.lineWidth = 1.4;
+    rrect(g.panelX, g.panelY, g.panelW, g.panelH, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    if (g.wide) {
+      // 이론 배지
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = meta.color;
+      ctx.textAlign = 'left';
+      ctx.fillText(meta.theory, g.panelX + 18, g.panelY + 28);
+
+      // 사례 제목
+      ctx.font = '800 16px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(meta.title, g.panelX + 18, g.panelY + 54);
+
+      // 실시간 미니 물리 시뮬레이션 박스
+      const simX = g.panelX + 16;
+      const simY = g.panelY + 70;
+      const simW = g.panelW - 32;
+      const simH = 148;
+      drawLifeMiniSim(active.id, simX, simY, simW, simH, meta.color);
+
+      // 작동 원리 요약
+      ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = PAL.muted;
+      ctx.fillText(L('HOW EINSTEIN POWERS IT', '적용된 물리 원리'), g.panelX + 18, simY + simH + 26);
+      ctx.font = '700 13px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(meta.how, g.panelX + 18, simY + simH + 46);
+
+      // "이 이론이 없다면" 강조 박스
+      const boxY = g.panelY + g.panelH - 56;
+      ctx.fillStyle = 'rgba(248, 113, 113, 0.11)';
+      ctx.strokeStyle = 'rgba(248, 113, 113, 0.35)';
+      ctx.lineWidth = 1;
+      rrect(g.panelX + 16, boxY, g.panelW - 32, 38, 10);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(meta.without, g.panelX + 28, boxY + 19.5);
+      ctx.textBaseline = 'alphabetic';
+    } else {
+      ctx.textAlign = 'left';
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillStyle = meta.color;
+      ctx.fillText(meta.theory, g.panelX + 14, g.panelY + 22);
+      ctx.font = '800 13.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(meta.title, g.panelX + 14, g.panelY + 44);
+      ctx.font = '600 11.5px "Pretendard", system-ui, sans-serif';
+      ctx.fillStyle = '#fca5a5';
+      ctx.fillText(meta.without, g.panelX + 14, g.panelY + 68);
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
   // 13. 리사이즈 & 메인 애니메이션 루프
   // =========================================================================
   function resizeStage() {
@@ -3283,9 +4105,12 @@
     } else if (currentAct === 6) {
       stepBm(dt);
       drawBm();
-    } else {
+    } else if (currentAct === 7) {
       stepAct4(dt);
       drawAct4();
+    } else {
+      stepLife(dt);
+      drawLife();
     }
 
     requestAnimationFrame(tick);

@@ -4,23 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Universe Born from Light — Einstein Physics Interactive Exhibit</title>
-  <meta name="description" content="Experience Einstein's landmark physics theories without equations across 7 interactive simulations: time dilation, simultaneity, E=mc², gravitational waves, the photoelectric effect, Brownian motion, and GPS." />
+  <meta name="description" content="Experience Einstein's landmark physics theories without equations across 8 interactive exhibits: time dilation, simultaneity, E=mc², gravitational waves, the photoelectric effect, Brownian motion, GPS, and everyday life applications." />
   <meta property="og:title" content="Universe Born from Light — Einstein Physics Interactive Exhibit" />
-  <meta property="og:description" content="From Relativity to the Nobel-winning Photoelectric Effect, Brownian Motion, and E=mc² — explore how Einstein reshaped our universe." />
+  <meta property="og:description" content="From Relativity to the Nobel-winning Photoelectric Effect, Brownian Motion, E=mc², and everyday technologies — explore how Einstein reshaped our world." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#050814" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23070b1a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-opacity='0.45'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%23050814' stroke='%23fb923c' stroke-width='3'/%3E%3Ccircle cx='49' cy='19' r='3.5' fill='%23f6c453'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" />
-  <link rel="stylesheet" href="./styles.css?v=4" />
+  <link rel="stylesheet" href="./styles.css?v=5" />
 </head>
 <body>
   <!-- Subtle planetarium background starfield -->
   <canvas id="bg-stars" aria-hidden="true"></canvas>
 
   <div class="shell">
-    <!-- Top exhibit header & 7-act navigation -->
+    <!-- Top exhibit header & 8-act navigation -->
     <header class="topbar">
       <div class="brand-row">
         <div class="brand">
@@ -37,6 +37,7 @@
             <button id="act-btn-5" class="act-tab" type="button" role="tab" aria-selected="false" data-i18n="tab5">5. Photons</button>
             <button id="act-btn-6" class="act-tab" type="button" role="tab" aria-selected="false" data-i18n="tab6">6. Atoms</button>
             <button id="act-btn-7" class="act-tab" type="button" role="tab" aria-selected="false" data-i18n="tab7">7. Proof</button>
+            <button id="act-btn-8" class="act-tab" type="button" role="tab" aria-selected="false" data-i18n="tab8">8. Daily Life</button>
           </nav>
 
           <button id="btn-sound" class="sound-btn" type="button" aria-pressed="false" title="Toggle simulation audio">
@@ -168,6 +169,20 @@
             <button id="gps-reset" type="button" class="ghost-btn" data-i18n="gpsReset">Reset Time</button>
           </div>
         </div>
+
+        <!-- Act 8 controls (Everyday Life Applications) -->
+        <div id="ctrl-8" class="ctrl-panel is-hidden">
+          <div class="btn-group">
+            <span class="ctrl-label" data-i18n="lifeLabel">Inspect Device</span>
+            <button type="button" data-life-id="gps" class="chip-btn life-m-btn is-selected" data-i18n="lifeChipGps">GPS &amp; Phone</button>
+            <button type="button" data-life-id="solar" class="chip-btn life-m-btn" data-i18n="lifeChipSolar">Solar &amp; Camera</button>
+            <button type="button" data-life-id="laser" class="chip-btn life-m-btn" data-i18n="lifeChipLaser">Fiber &amp; Laser</button>
+            <button type="button" data-life-id="pet" class="chip-btn life-m-btn" data-i18n="lifeChipPet">PET Scan</button>
+            <button type="button" data-life-id="gold" class="chip-btn life-m-btn" data-i18n="lifeChipGold">Gold &amp; Battery</button>
+            <button type="button" data-life-id="diffusion" class="chip-btn life-m-btn" data-i18n="lifeChipDiff">Air &amp; Finance</button>
+          </div>
+          <button id="life-tour" type="button" class="chip-btn chip-accent" aria-pressed="false" data-i18n="lifeTourOff">Auto Tour: OFF</button>
+        </div>
       </div>
 
       <!-- Act 7 only: Einstein's Modern Civilization Proof Strip -->
@@ -213,6 +228,40 @@
           <p data-i18n="p8d">Humanity's first direct image of the glowing ring around an event horizon</p>
         </div>
       </div>
+
+      <!-- Act 8 only: Interactive Everyday Life Applications Grid -->
+      <div id="life-strip" class="life-strip is-hidden" aria-label="Everyday life applications of Einstein's theories">
+        <button type="button" class="life-card is-selected" data-life-id="gps">
+          <span class="life-tag tag-cyan" data-i18n="l1Tag">Special + General Relativity</span>
+          <strong data-i18n="l1Title">Smartphone GPS &amp; Ride-Hailing</strong>
+          <p data-i18n="l1Desc">Corrects +38μs/day satellite clock drift so maps stay within 3 meters.</p>
+        </button>
+        <button type="button" class="life-card" data-life-id="solar">
+          <span class="life-tag tag-gold" data-i18n="l2Tag">Photoelectric Effect · 1905</span>
+          <strong data-i18n="l2Title">Solar Panels, Cameras &amp; Auto Doors</strong>
+          <p data-i18n="l2Desc">Photons knock electrons free in silicon chips, cameras, and door sensors.</p>
+        </button>
+        <button type="button" class="life-card" data-life-id="laser">
+          <span class="life-tag tag-violet" data-i18n="l3Tag">Stimulated Emission · 1917</span>
+          <strong data-i18n="l3Title">Fiber Internet, Barcodes &amp; Face ID</strong>
+          <p data-i18n="l3Desc">Amplified coherent laser light carries global internet and scans 3D faces.</p>
+        </button>
+        <button type="button" class="life-card" data-life-id="pet">
+          <span class="life-tag tag-amber" data-i18n="l4Tag">E = mc² · 1905</span>
+          <strong data-i18n="l4Title">Hospital PET Cancer Scans</strong>
+          <p data-i18n="l4Desc">Antimatter tracers annihilate into twin gamma rays to map tumors in 3D.</p>
+        </button>
+        <button type="button" class="life-card" data-life-id="gold">
+          <span class="life-tag tag-gold" data-i18n="l5Tag">Relativistic Electrons</span>
+          <strong data-i18n="l5Title">Yellow Gold &amp; Car Batteries</strong>
+          <p data-i18n="l5Desc">Near-light-speed electrons make gold shine yellow and give car batteries 80% of their voltage.</p>
+        </button>
+        <button type="button" class="life-card" data-life-id="diffusion">
+          <span class="life-tag tag-green" data-i18n="l6Tag">Brownian Motion · 1905</span>
+          <strong data-i18n="l6Title">HEPA Air Filters, Drug Delivery &amp; Finance</strong>
+          <p data-i18n="l6Desc">Random-walk math traps ultrafine dust, guides nanomedicine, and prices options.</p>
+        </button>
+      </div>
     </main>
 
     <!-- Bottom insight card + act navigation -->
@@ -231,6 +280,6 @@
     </footer>
   </div>
 
-  <script src="./app.js?v=4" defer></script>
+  <script src="./app.js?v=5" defer></script>
 </body>
 </html>
