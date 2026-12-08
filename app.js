@@ -344,9 +344,10 @@
   btnSound.addEventListener('click', () => sound.toggle());
 
   // =========================================================================
-  // 4. 배경 천문관 별빛 레이어
+  // 4. 배경 천문관 별빛 레이어 (색온도 + 유성)
   // =========================================================================
   const stars = [];
+  const starTints = ['226, 232, 240', '186, 230, 253', '254, 240, 138', '196, 181, 253'];
   function initStars() {
     const bw = window.innerWidth;
     const bh = window.innerHeight;
@@ -356,15 +357,17 @@
     bgCtx.setTransform(bdpr, 0, 0, bdpr, 0, 0);
 
     stars.length = 0;
-    const count = Math.min(95, Math.max(45, Math.floor((bw * bh) / 15000)));
+    const count = Math.min(130, Math.max(60, Math.floor((bw * bh) / 11500)));
     for (let i = 0; i < count; i++) {
       stars.push({
         x: Math.random() * bw,
         y: Math.random() * bh,
-        r: 0.6 + Math.random() * 1.3,
+        r: 0.55 + Math.random() * 1.45,
         phase: Math.random() * Math.PI * 2,
-        speed: 0.4 + Math.random() * 1.1,
-        baseAlpha: 0.18 + Math.random() * 0.45,
+        speed: 0.35 + Math.random() * 1.2,
+        baseAlpha: 0.20 + Math.random() * 0.55,
+        tint: starTints[i % starTints.length],
+        bright: i % 11 === 0,
       });
     }
   }
@@ -375,11 +378,45 @@
     bgCtx.clearRect(0, 0, bw, bh);
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
-      const a = s.baseAlpha * (0.55 + 0.45 * Math.sin(timeSec * s.speed + s.phase));
-      bgCtx.fillStyle = `rgba(226, 232, 240, ${a.toFixed(3)})`;
+      const tw = 0.5 + 0.5 * Math.sin(timeSec * s.speed + s.phase);
+      const a = s.baseAlpha * (0.45 + 0.55 * tw);
+      bgCtx.fillStyle = `rgba(${s.tint}, ${a.toFixed(3)})`;
       bgCtx.beginPath();
       bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       bgCtx.fill();
+
+      // 밝은 1등성 미세 십자 광망
+      if (s.bright && tw > 0.72) {
+        bgCtx.strokeStyle = `rgba(${s.tint}, ${(a * 0.42).toFixed(3)})`;
+        bgCtx.lineWidth = 0.8;
+        const arm = s.r * 3.4;
+        bgCtx.beginPath();
+        bgCtx.moveTo(s.x - arm, s.y); bgCtx.lineTo(s.x + arm, s.y);
+        bgCtx.moveTo(s.x, s.y - arm); bgCtx.lineTo(s.x, s.y + arm);
+        bgCtx.stroke();
+      }
+    }
+
+    // 11초마다 은은하게 스쳐 지나가는 유성
+    const cycle = timeSec % 11;
+    if (cycle < 1.1) {
+      const p = cycle / 1.1;
+      const sx = bw * 0.78 - p * bw * 0.34;
+      const sy = bh * 0.08 + p * bh * 0.20;
+      const tailX = sx + 78;
+      const tailY = sy - 44;
+      const alpha = Math.sin(p * Math.PI) * 0.45;
+      const grad = bgCtx.createLinearGradient(sx, sy, tailX, tailY);
+      grad.addColorStop(0, `rgba(255, 255, 255, ${alpha.toFixed(3)})`);
+      grad.addColorStop(0.35, `rgba(56, 189, 248, ${(alpha * 0.6).toFixed(3)})`);
+      grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      bgCtx.strokeStyle = grad;
+      bgCtx.lineWidth = 1.6;
+      bgCtx.lineCap = 'round';
+      bgCtx.beginPath();
+      bgCtx.moveTo(sx, sy);
+      bgCtx.lineTo(tailX, tailY);
+      bgCtx.stroke();
     }
   }
 
@@ -399,65 +436,85 @@
 
   function drawGlowOrb(x, y, r, color) {
     ctx.save();
-    const grad = ctx.createRadialGradient(x, y, r * 0.2, x, y, r * 2.6);
-    grad.addColorStop(0, color);
-    grad.addColorStop(0.45, color + '55');
-    grad.addColorStop(1, color + '00');
-    ctx.fillStyle = grad;
+    // 외곽 대기 블룸 (additive glow)
+    ctx.globalCompositeOperation = 'lighter';
+    const outer = ctx.createRadialGradient(x, y, r * 0.15, x, y, r * 3.1);
+    outer.addColorStop(0, color + 'aa');
+    outer.addColorStop(0.38, color + '44');
+    outer.addColorStop(1, color + '00');
+    ctx.fillStyle = outer;
     ctx.beginPath();
-    ctx.arc(x, y, r * 2.6, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 3.1, 0, Math.PI * 2);
     ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
 
-    ctx.fillStyle = color;
+    // 코어 구체 (입체 그라데이션)
+    const core = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
+    core.addColorStop(0, '#ffffff');
+    core.addColorStop(0.35, color);
+    core.addColorStop(1, color);
+    ctx.fillStyle = core;
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#ffffff';
-    ctx.globalAlpha = 0.72;
-    ctx.beginPath();
-    ctx.arc(x - r * 0.28, y - r * 0.28, r * 0.3, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
 
   function drawCelestialClock(cx, cy, r, ticks, color, pop) {
     ctx.save();
-    const sc = 1 + pop * 0.08;
+    const sc = 1 + pop * 0.09;
     ctx.translate(cx, cy);
     ctx.scale(sc, sc);
 
-    ctx.fillStyle = 'rgba(8, 14, 32, 0.92)';
+    // 외곽 은은한 글로우
+    const halo = ctx.createRadialGradient(0, 0, r * 0.7, 0, 0, r * 1.45);
+    halo.addColorStop(0, color + '38');
+    halo.addColorStop(1, color + '00');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 시계 다이얼
+    const dial = ctx.createRadialGradient(-r * 0.25, -r * 0.25, 1, 0, 0, r);
+    dial.addColorStop(0, 'rgba(20, 32, 66, 0.96)');
+    dial.addColorStop(1, 'rgba(6, 11, 26, 0.96)');
+    ctx.fillStyle = dial;
     ctx.strokeStyle = color;
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.1;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // 4개 시계 눈금
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-    ctx.lineWidth = 1.4;
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
+    // 12개 정밀 눈금
+    for (let i = 0; i < 12; i++) {
+      const a = (i * Math.PI) / 6;
+      const major = i % 3 === 0;
+      ctx.strokeStyle = major ? 'rgba(226, 232, 240, 0.72)' : 'rgba(148, 163, 184, 0.30)';
+      ctx.lineWidth = major ? 1.5 : 1;
+      const inner = major ? r - 5.2 : r - 3.4;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (r - 5), Math.sin(a) * (r - 5));
-      ctx.lineTo(Math.cos(a) * (r - 2), Math.sin(a) * (r - 2));
+      ctx.moveTo(Math.cos(a) * inner, Math.sin(a) * inner);
+      ctx.lineTo(Math.cos(a) * (r - 1.8), Math.sin(a) * (r - 1.8));
       ctx.stroke();
     }
 
     const ang = -Math.PI / 2 + (ticks / 12) * Math.PI * 2;
     ctx.strokeStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
     ctx.lineWidth = 2.4;
     ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(0, 0);
-    ctx.lineTo(Math.cos(ang) * (r - 6.5), Math.sin(ang) * (r - 6.5));
+    ctx.lineTo(Math.cos(ang) * (r - 6.2), Math.sin(ang) * (r - 6.2));
     ctx.stroke();
+    ctx.shadowBlur = 0;
 
     ctx.fillStyle = '#ffffff';
     ctx.beginPath();
-    ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+    ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
   }
@@ -635,6 +692,7 @@
 
   function goAct(n) {
     currentAct = n;
+    document.body.dataset.act = String(n);
     actBtns.forEach((b, idx) => {
       const on = idx + 1 === n;
       b.classList.toggle('is-active', on);
@@ -1394,11 +1452,35 @@
       ctx.restore();
     }
 
-    // 로렌츠 수축이 반영된 탐사선 챔버
+    // 로렌츠 수축이 반영된 탐사선 챔버 + 추진 플라즈마 플룸
     const rate = Math.sqrt(Math.max(0.08, 1 - act1.beta * act1.beta));
     const rw = Math.max(24, 64 * rate);
-    ctx.fillStyle = 'rgba(251, 146, 60, 0.09)';
-    ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)';
+    const midY = (topY + botY) / 2;
+
+    if (act1.beta > 0.04) {
+      const plumeLen = 18 + act1.beta * 46 + Math.sin(performance.now() * 0.025) * 4;
+      const pGrad = ctx.createLinearGradient(sx - rw / 2, midY, sx - rw / 2 - plumeLen, midY);
+      pGrad.addColorStop(0, 'rgba(251, 146, 60, 0.85)');
+      pGrad.addColorStop(0.4, 'rgba(56, 189, 248, 0.45)');
+      pGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = pGrad;
+      ctx.beginPath();
+      ctx.moveTo(sx - rw / 2, midY - 12);
+      ctx.lineTo(sx - rw / 2 - plumeLen, midY);
+      ctx.lineTo(sx - rw / 2, midY + 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const hullGrad = ctx.createLinearGradient(sx - rw / 2, topY, sx + rw / 2, botY);
+    hullGrad.addColorStop(0, 'rgba(251, 146, 60, 0.16)');
+    hullGrad.addColorStop(0.5, 'rgba(15, 25, 52, 0.35)');
+    hullGrad.addColorStop(1, 'rgba(251, 146, 60, 0.14)');
+    ctx.fillStyle = hullGrad;
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.82)';
     ctx.lineWidth = 1.8;
     rrect(sx - rw / 2, topY - 6, rw, botY - topY + 12, 11);
     ctx.fill();
@@ -1407,9 +1489,9 @@
     if (act1.beta > 0.01) {
       ctx.fillStyle = PAL.amber;
       ctx.beginPath();
-      ctx.moveTo(sx + rw / 2 + 11, (topY + botY) / 2);
-      ctx.lineTo(sx + rw / 2, (topY + botY) / 2 - 11);
-      ctx.lineTo(sx + rw / 2, (topY + botY) / 2 + 11);
+      ctx.moveTo(sx + rw / 2 + 12, midY);
+      ctx.lineTo(sx + rw / 2, midY - 11);
+      ctx.lineTo(sx + rw / 2, midY + 11);
       ctx.closePath();
       ctx.fill();
     }
@@ -1890,25 +1972,66 @@
 
   function drawBlackHoleBody(x, y, r) {
     ctx.save();
-    const glow = ctx.createRadialGradient(x, y, r * 0.85, x, y, r * 1.9);
-    glow.addColorStop(0, 'rgba(251, 146, 60, 0.85)');
-    glow.addColorStop(0.5, 'rgba(246, 196, 83, 0.22)');
+    // 외곽 중력 렌즈 코로나 글로우
+    ctx.globalCompositeOperation = 'lighter';
+    const glow = ctx.createRadialGradient(x, y, r * 0.75, x, y, r * 2.5);
+    glow.addColorStop(0, 'rgba(255, 224, 150, 0.78)');
+    glow.addColorStop(0.32, 'rgba(251, 146, 60, 0.42)');
+    glow.addColorStop(0.65, 'rgba(139, 92, 246, 0.14)');
     glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.arc(x, y, r * 1.9, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.strokeStyle = PAL.amber;
-    ctx.lineWidth = 3;
+    // 기울어진 강착 원반 (뒤쪽 절반)
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.22);
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.72)';
+    ctx.lineWidth = Math.max(3, r * 0.24);
     ctx.beginPath();
-    ctx.arc(x, y, r + 2, 0, Math.PI * 2);
+    ctx.ellipse(0, 0, r * 2.15, r * 0.56, 0, Math.PI, Math.PI * 2);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(254, 240, 138, 0.85)';
+    ctx.lineWidth = Math.max(1.4, r * 0.1);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.65, r * 0.42, 0, Math.PI, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    ctx.globalCompositeOperation = 'source-over';
 
-    ctx.fillStyle = '#03050c';
+    // 사건의 지평선 (완전한 어둠) + 광자 고리
+    ctx.fillStyle = '#02040a';
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.strokeStyle = '#fef08a';
+    ctx.shadowColor = PAL.amber;
+    ctx.shadowBlur = 12;
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(x, y, r + 1.2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // 기울어진 강착 원반 (앞쪽 절반 — 블랙홀 앞을 가로지르는 빛)
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.translate(x, y);
+    ctx.rotate(-0.22);
+    ctx.strokeStyle = 'rgba(251, 146, 60, 0.82)';
+    ctx.lineWidth = Math.max(3.2, r * 0.26);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 2.15, r * 0.56, 0, 0.08, Math.PI - 0.08);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 250, 220, 0.92)';
+    ctx.lineWidth = Math.max(1.5, r * 0.11);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r * 1.65, r * 0.42, 0, 0.12, Math.PI - 0.12);
+    ctx.stroke();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -2603,9 +2726,31 @@
     ctx.fillText(L('Collector (Anode)', '양극 (전류 수신)'), g.anodeX, g.plateBot + 32);
     ctx.restore();
 
-    // 광자 알갱이 그리기
+    // 광자 파동 다발(Wave-packet) 그리기 — 진동수가 높을수록 파장이 촘촘함
     for (const p of actPe.photons) {
-      drawGlowOrb(p.x, p.y, 4.5, p.color);
+      const ang = Math.atan2(p.vy, p.vx);
+      const cycles = 1.6 + ((p.ev - 1.7) / 2.3) * 2.4;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(ang);
+      ctx.strokeStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 2.1;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      const len = 18;
+      for (let s = 0; s <= 14; s++) {
+        const u = s / 14;
+        const wx = -len + u * len;
+        const env = Math.sin(u * Math.PI);
+        const wy = Math.sin(u * Math.PI * 2 * cycles - actPe.time * 18 + p.phase) * 4.5 * env;
+        if (s === 0) ctx.moveTo(wx, wy);
+        else ctx.lineTo(wx, wy);
+      }
+      ctx.stroke();
+      ctx.restore();
+      drawGlowOrb(p.x, p.y, 3.6, p.color);
     }
 
     // 스파크 그리기
@@ -2947,13 +3092,18 @@
       }
     }
 
-    // 무작위 보행 궤적
+    // 무작위 보행 궤적 (시안 → 골드 그라데이션)
     if (actBm.trail.length > 1) {
       ctx.save();
-      ctx.strokeStyle = PAL.gold;
-      ctx.lineWidth = 2;
-      ctx.globalAlpha = 0.75;
+      const tGrad = ctx.createLinearGradient(actBm.startX, actBm.startY, p.x, p.y);
+      tGrad.addColorStop(0, 'rgba(56, 189, 248, 0.35)');
+      tGrad.addColorStop(1, 'rgba(246, 196, 83, 0.92)');
+      ctx.strokeStyle = tGrad;
+      ctx.shadowColor = 'rgba(246, 196, 83, 0.45)';
+      ctx.shadowBlur = 6;
+      ctx.lineWidth = 2.2;
       ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(actBm.trail[0].x, actBm.trail[0].y);
       for (let i = 1; i < actBm.trail.length; i++) ctx.lineTo(actBm.trail[i].x, actBm.trail[i].y);
@@ -2973,7 +3123,24 @@
       ctx.restore();
     }
 
-    // 꽃가루 입자 본체
+    // 유기적 꽃가루 입자 본체 (미세 돌기 + 입체 발광)
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    const spikes = 14;
+    ctx.fillStyle = 'rgba(246, 196, 83, 0.48)';
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const ang = (i * Math.PI) / spikes;
+      const rad = i % 2 === 0 ? p.r + 3.2 : p.r - 0.8;
+      const sx = Math.cos(ang) * rad;
+      const sy = Math.sin(ang) * rad;
+      if (i === 0) ctx.moveTo(sx, sy);
+      else ctx.lineTo(sx, sy);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
     drawGlowOrb(p.x, p.y, p.r, PAL.gold);
     ctx.font = '700 11px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = '#1c1102';
@@ -2984,12 +3151,23 @@
 
     ctx.restore(); // 원형 클리핑 해제
 
-    // 현미경 테두리 링
-    ctx.strokeStyle = actBm.showAtoms ? 'rgba(56, 189, 248, 0.65)' : 'rgba(148, 163, 184, 0.35)';
+    // 정밀 현미경 베젤 링 + 눈금
+    ctx.strokeStyle = actBm.showAtoms ? 'rgba(56, 189, 248, 0.72)' : 'rgba(148, 163, 184, 0.38)';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.arc(g.mx, g.my, g.mr, 0, Math.PI * 2);
     ctx.stroke();
+
+    ctx.strokeStyle = actBm.showAtoms ? 'rgba(56, 189, 248, 0.38)' : 'rgba(148, 163, 184, 0.22)';
+    ctx.lineWidth = 1.2;
+    for (let i = 0; i < 24; i++) {
+      const a = (i * Math.PI) / 12;
+      const len = i % 6 === 0 ? 7 : 3.5;
+      ctx.beginPath();
+      ctx.moveTo(g.mx + Math.cos(a) * (g.mr + 2), g.my + Math.sin(a) * (g.mr + 2));
+      ctx.lineTo(g.mx + Math.cos(a) * (g.mr + 2 + len), g.my + Math.sin(a) * (g.mr + 2 + len));
+      ctx.stroke();
+    }
     ctx.restore();
 
     const distUm = (Math.hypot(p.x - actBm.startX, p.y - actBm.startY) * 0.12).toFixed(1);
