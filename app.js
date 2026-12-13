@@ -837,6 +837,9 @@
       const on = idx + 1 === n;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-selected', String(on));
+      if (on && typeof b.scrollIntoView === 'function') {
+        b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
     });
     ctrlPanels.forEach((p, idx) => p.classList.toggle('is-hidden', idx + 1 !== n));
     proofStrip.classList.toggle('is-hidden', n !== 7);
@@ -845,6 +848,7 @@
     btnPrev.disabled = n === 1;
     stageCanvas.style.cursor = (n === 4 || n === 8) ? 'pointer' : 'default';
     updateNextBtnLabel(n);
+    if (W > 0 && W < 600) resizeStage();
 
     if (n === 1) {
       updateAct1Copy();
@@ -1051,7 +1055,7 @@
         '시공간이 극한으로 깊어져 <strong>빛조차 탈출하지 못하고, 중력장 속 시간은 눈에 띄게 느려집니다.</strong>'
       );
       insightText.innerHTML = L(
-        `Gravitational time dilation in &lt;Interstellar&gt; is exact physics, not fiction: while 1 hour passes near the black hole, <strong>${hh}h ${mm}m</strong> pass in deep space.`,
+        `Gravitational time dilation in <em>Interstellar</em> is exact physics, not fiction: while 1 hour passes near the black hole, <strong>${hh}h ${mm}m</strong> pass in deep space.`,
         `영화 &lt;인터스텔라&gt;의 시간 지연은 상상이 아니라 정확한 방정식의 예측입니다. 블랙홀 근처의 1시간 동안 먼 우주에서는 <strong>${hh}시간 ${mm}분</strong>이 흐릅니다.`
       );
     } else {
@@ -1660,31 +1664,31 @@
     const ex = leftW / 2;
     const ey = yFromTicks(act1.earthTicks);
     const isNarrow = W < 480;
-    const eClockR = isNarrow ? 17 : 21;
-    const eClockX = isNarrow ? Math.max(26, ex - 28) : ex - 38;
-    const eTextX = eClockX + eClockR + 10;
+    const eClockR = isNarrow ? 15 : 21;
+    const eClockX = isNarrow ? 24 : ex - 38;
+    const eTextX = eClockX + eClockR + (isNarrow ? 8 : 10);
 
     // 지구 배경 미세 천체 아스트롤라베 링
     ctx.save();
     ctx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.arc(ex, midY, 54, 0, Math.PI * 2);
+    ctx.arc(ex, midY, isNarrow ? 44 : 54, 0, Math.PI * 2);
     ctx.stroke();
     ctx.setLineDash([2, 6]);
     ctx.beginPath();
-    ctx.arc(ex, midY, 72, 0, Math.PI * 2);
+    ctx.arc(ex, midY, isNarrow ? 58 : 72, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
     drawCelestialClock(eClockX, 46, eClockR, act1.earthTicks, PAL.cyan, act1.earthPop);
     ctx.textAlign = 'left';
-    ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+    ctx.font = isNarrow ? '600 11px "Pretendard", system-ui, sans-serif' : '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.muted;
-    ctx.fillText(L('Earth Clock', '지구 시계'), eTextX, 40);
-    ctx.font = '800 18px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillText(isNarrow ? L('Earth', '지구 시계') : L('Earth Clock', '지구 시계'), eTextX, 40);
+    ctx.font = isNarrow ? '800 16px ui-monospace, SFMono-Regular, monospace' : '800 18px ui-monospace, SFMono-Regular, monospace';
     ctx.fillStyle = PAL.cyan;
-    ctx.fillText(`${Math.floor(act1.earthTicks)}${L('s', '초')}`, eTextX, 61);
+    ctx.fillText(`${Math.floor(act1.earthTicks)}${L('s', '초')}`, eTextX, 59);
 
     // 지구 크리스탈 유리 챔버 + 광택 하이라이트
     const eChamberGrad = ctx.createLinearGradient(ex - 32, topY, ex + 32, botY);
@@ -1739,21 +1743,22 @@
     drawGlowOrb(ex, ey, 7, PAL.gold);
 
     ctx.textAlign = 'center';
-    ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+    ctx.font = isNarrow ? '600 11px "Pretendard", system-ui, sans-serif' : '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.cyan;
-    ctx.fillText(L('Short vertical path', '짧은 직선 거리'), ex, H - 22);
+    ctx.fillText(isNarrow ? L('Short path', '짧은 직선') : L('Short vertical path', '짧은 직선 거리'), ex, H - 20);
 
     // ---------- 우측: 아광속 탐사선 ----------
     const rightCx = leftW + (W - leftW) / 2;
-    const rClockX = isNarrow ? leftW + 34 : rightCx - 58;
+    const rClockX = isNarrow ? leftW + 26 : rightCx - 58;
+    const rTextX = rClockX + eClockR + (isNarrow ? 8 : 10);
     drawCelestialClock(rClockX, 46, eClockR, act1.shipTicks, PAL.amber, act1.shipPop);
     ctx.textAlign = 'left';
-    ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+    ctx.font = isNarrow ? '600 11px "Pretendard", system-ui, sans-serif' : '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.muted;
-    ctx.fillText(L('Ship Clock', '탐사선 시계'), rClockX + eClockR + 10, 40);
-    ctx.font = '800 18px ui-monospace, SFMono-Regular, monospace';
+    ctx.fillText(isNarrow ? L('Ship', '탐사선 시계') : L('Ship Clock', '탐사선 시계'), rTextX, 40);
+    ctx.font = isNarrow ? '800 16px ui-monospace, SFMono-Regular, monospace' : '800 18px ui-monospace, SFMono-Regular, monospace';
     ctx.fillStyle = PAL.amber;
-    ctx.fillText(`${Math.floor(act1.shipTicks)}${L('s', '초')}`, rClockX + eClockR + 10, 61);
+    ctx.fillText(`${Math.floor(act1.shipTicks)}${L('s', '초')}`, rTextX, 59);
 
     const diff = Math.floor(act1.earthTicks) - Math.floor(act1.shipTicks);
     if (diff > 0 && W > 500) {
@@ -1894,16 +1899,18 @@
     drawGlowOrb(sx, sy, 7.2, PAL.gold);
 
     ctx.textAlign = 'center';
-    ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+    ctx.font = isNarrow ? '600 11px "Pretendard", system-ui, sans-serif' : '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = act1.beta > 0.01 ? PAL.amber : PAL.muted;
     ctx.fillText(
       act1.beta > 0.01
         ? (isNarrow
-            ? L('Longer diagonal path (slower time)', '긴 대각선 거리 (시간 지연)')
+            ? L('Diagonal path (slower)', '긴 대각선 (시간 지연)')
             : L('Longer diagonal path (same light speed → each tick takes longer)', '긴 대각선 거리 (같은 빛 속도 → 한 틱이 더 오래 걸림)'))
-        : L('Stopped (same vertical path as Earth)', '정지 상태 (지구와 같은 직선 거리)'),
+        : (isNarrow
+            ? L('Stopped (same as Earth)', '정지 (지구와 동일)')
+            : L('Stopped (same vertical path as Earth)', '정지 상태 (지구와 같은 직선 거리)')),
       rightCx,
-      H - 22
+      H - 20
     );
   }
 
@@ -2434,10 +2441,17 @@
           ctx.fillText(L('Merged! Gravitational waves ripple across the cosmos', '충돌 완료! 시공간 중력파가 우주 끝으로 퍼져나갑니다'), W * 0.5, 32);
         }
         drawBlackHoleBody(cPt.x, cPt.y, 22);
-        ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
-        ctx.fillStyle = PAL.amber;
+        ctx.save();
+        ctx.font = W < 480 ? '700 11.5px "Pretendard", system-ui, sans-serif' : '700 12px "Pretendard", system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(L('Black Hole (even light trapped)', '블랙홀 (빛도 탈출 불가)'), cPt.x, cPt.y - 38);
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(4, 7, 18, 0.86)';
+        const bhLbl = L('Black Hole (even light trapped)', '블랙홀 (빛도 탈출 불가)');
+        ctx.strokeText(bhLbl, cPt.x, cPt.y - 38);
+        ctx.fillStyle = PAL.amber;
+        ctx.fillText(bhLbl, cPt.x, cPt.y - 38);
+        ctx.restore();
       } else {
         // 태양 코로나 플레어 광망
         ctx.save();
@@ -2462,18 +2476,19 @@
     }
 
     // 5) 두 개의 시계 (좌우 충분한 여백으로 텍스트 잘림 완벽 방지)
-    const farX = W < 480 ? 58 : 76;
-    drawCelestialClock(farX, 44, 19, act3.farTime, PAL.cyan, 0);
-    ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+    const isNarrow4 = W < 480;
+    const farX = isNarrow4 ? 56 : 76;
+    drawCelestialClock(farX, 42, isNarrow4 ? 17 : 19, act3.farTime, PAL.cyan, 0);
+    ctx.font = isNarrow4 ? '700 11px "Pretendard", system-ui, sans-serif' : '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.fg;
     ctx.textAlign = 'center';
-    ctx.fillText(L('Deep Space Clock', '먼 우주 시계'), farX, 78);
+    ctx.fillText(isNarrow4 ? L('Deep Space', '먼 우주') : L('Deep Space Clock', '먼 우주 시계'), farX, 74);
     ctx.fillStyle = PAL.cyan;
-    ctx.fillText(L('Rate 100%', '속도 100%'), farX, 94);
+    ctx.fillText(L('Rate 100%', '속도 100%'), farX, 89);
 
     const rate = Math.sqrt(Math.max(0.02, 1 - m));
-    const nearX = W - (W < 480 ? 58 : 76);
-    const nearY = H - 72;
+    const nearX = W - (isNarrow4 ? 56 : 76);
+    const nearY = H - (isNarrow4 ? 68 : 72);
     const anchor = proj3(0.85, 0.35, act3Depth(0.85, 0.35));
 
     ctx.save();
@@ -2482,18 +2497,24 @@
     ctx.globalAlpha = 0.65;
     ctx.beginPath();
     ctx.moveTo(anchor.x, anchor.y);
-    ctx.lineTo(nearX - 24, nearY);
+    ctx.lineTo(nearX - 22, nearY);
     ctx.stroke();
     ctx.restore();
     drawGlowOrb(anchor.x, anchor.y, 3.8, m > 0.3 ? PAL.red : PAL.cyan);
 
-    drawCelestialClock(nearX, nearY, 19, act3.nearTime, m > 0.3 ? PAL.red : PAL.cyan, 0);
-    ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+    drawCelestialClock(nearX, nearY, isNarrow4 ? 17 : 19, act3.nearTime, m > 0.3 ? PAL.red : PAL.cyan, 0);
+    ctx.font = isNarrow4 ? '700 11px "Pretendard", system-ui, sans-serif' : '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.fg;
     ctx.textAlign = 'center';
-    ctx.fillText(m > 0.7 ? L('Near Black Hole', '블랙홀 곁 시계') : L('Near Star', '별 곁 시계'), nearX, nearY + 36);
+    ctx.fillText(
+      m > 0.7
+        ? (isNarrow4 ? L('Near Hole', '블랙홀 곁') : L('Near Black Hole', '블랙홀 곁 시계'))
+        : (isNarrow4 ? L('Near Star', '별 곁') : L('Near Star', '별 곁 시계')),
+      nearX,
+      nearY + 34
+    );
     ctx.fillStyle = m > 0.3 ? PAL.red : PAL.cyan;
-    ctx.fillText(m < 0.05 ? L('Rate 100%', '속도 100%') : L(`Rate ${Math.round(rate * 100)}%`, `속도 ${Math.round(rate * 100)}%`), nearX, nearY + 52);
+    ctx.fillText(m < 0.05 ? L('Rate 100%', '속도 100%') : L(`Rate ${Math.round(rate * 100)}%`, `속도 ${Math.round(rate * 100)}%`), nearX, nearY + 49);
   }
 
   function drawBlackHoleBody(x, y, r) {
@@ -2625,10 +2646,14 @@
     ctx.fillRect(satX - 6, satY - 6, 12, 12);
     ctx.restore();
 
-    ctx.font = '600 12px "Pretendard", system-ui, sans-serif';
+    const satLbl = W < 480
+      ? L('GPS Satellite (20,200 km)', 'GPS 위성 (20,200 km)')
+      : L('GPS Satellite (Alt. 20,200 km)', 'GPS 위성 (고도 20,200 km)');
+    ctx.font = W < 480 ? '600 11px "Pretendard", system-ui, sans-serif' : '600 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.cyan;
     ctx.textAlign = 'center';
-    ctx.fillText(L('GPS Satellite (Alt. 20,200 km)', 'GPS 위성 (고도 20,200 km)'), satX, satY + 24);
+    const satLblX = Math.max(88, Math.min(W - 88, satX));
+    ctx.fillText(satLbl, satLblX, satY + 24);
 
     // 우측 상단 텔레메트리 요약
     if (W > 520) {
@@ -2760,20 +2785,28 @@
       ctx.stroke();
       ctx.restore();
 
+      const isNarrow7 = W < 520;
       const midX = (carX + gpsX) / 2;
       const midY = (carY + gpsY) / 2 - 14;
-      ctx.font = '800 13px ui-monospace, SFMono-Regular, monospace';
-      ctx.fillStyle = PAL.red;
+      ctx.save();
+      ctx.font = isNarrow7 ? '800 11.5px ui-monospace, SFMono-Regular, monospace' : '800 13px ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'center';
-      ctx.fillText(L(`+${driftKm.toFixed(1)} km off`, `+${driftKm.toFixed(1)} km 어긋남`), midX, midY);
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(8, 15, 34, 0.9)';
+      const offTxt = L(`+${driftKm.toFixed(1)} km off`, `+${driftKm.toFixed(1)} km 어긋남`);
+      ctx.strokeText(offTxt, midX, midY);
+      ctx.fillStyle = PAL.red;
+      ctx.fillText(offTxt, midX, midY);
+      ctx.restore();
     }
 
+    const isNarrow7 = W < 520;
     // 실제 차량 마커
     drawGlowOrb(carX, carY, 7.5, PAL.green);
-    ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+    ctx.font = isNarrow7 ? '700 11px "Pretendard", system-ui, sans-serif' : '700 12px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.green;
     ctx.textAlign = 'center';
-    ctx.fillText(L('Actual Car (On Road)', '실제 내 차량 (도로 위)'), carX, carY + 26);
+    ctx.fillText(isNarrow7 ? L('Actual Car', '실제 차량') : L('Actual Car (On Road)', '실제 내 차량 (도로 위)'), carX, carY + 24);
 
     // GPS 표시 위치 마커
     if (act4.correctionOn) {
@@ -2783,18 +2816,40 @@
       ctx.beginPath();
       ctx.arc(carX, carY, 12 + act4.pulsePhase * 14, 0, Math.PI * 2);
       ctx.stroke();
-      drawGlassBubble(carX + 68, carY - 18, L('Relativity correction ON · 3m error', '상대성 보정 작동 중 · 오차 3m'), PAL.green);
+      drawGlassBubble(
+        isNarrow7 ? mapLeft + mapW * 0.54 : carX + 68,
+        isNarrow7 ? mapTop + 72 : carY - 18,
+        isNarrow7 ? L('Correction ON · 3m error', '상대성 보정 ON · 오차 3m') : L('Relativity correction ON · 3m error', '상대성 보정 작동 중 · 오차 3m'),
+        PAL.green
+      );
     } else {
       drawGlowOrb(gpsX, gpsY, 7.5, PAL.red);
-      ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+      const closeToCar = Math.abs(gpsX - carX) < (isNarrow7 ? 84 : 118);
+      ctx.font = isNarrow7 ? '700 11px "Pretendard", system-ui, sans-serif' : '700 12px "Pretendard", system-ui, sans-serif';
       ctx.fillStyle = PAL.red;
       ctx.textAlign = 'center';
-      ctx.fillText(L('GPS Reported Pos', 'GPS 표시 위치'), gpsX, gpsY + 24);
+      ctx.fillText(
+        isNarrow7 ? L('GPS Pos', 'GPS 위치') : L('GPS Reported Pos', 'GPS 표시 위치'),
+        gpsX,
+        gpsY + (closeToCar ? 40 : 24)
+      );
 
+      const bubX = isNarrow7 ? mapLeft + mapW * 0.52 : gpsX;
+      const bubY = isNarrow7 ? mapTop + 68 : gpsY - 34;
       if (driftFrac > 0.65) {
-        drawGlassBubble(gpsX, gpsY - 22, L('Misplaced into the middle of the river!', '강 한가운데로 오인 안내 중!'), PAL.red);
+        drawGlassBubble(
+          bubX,
+          bubY,
+          isNarrow7 ? L('Misplaced into the river!', '강 한가운데로 이탈!') : L('Misplaced into the middle of the river!', '강 한가운데로 오인 안내 중!'),
+          PAL.red
+        );
       } else if (driftFrac > 0.12) {
-        drawGlassBubble(gpsX, gpsY - 22, L(`Clock drift accumulating (${act4.hours.toFixed(0)}h)`, `시계 오차 누적 중 (${act4.hours.toFixed(0)}시간 경과)`), PAL.amber);
+        drawGlassBubble(
+          bubX,
+          bubY,
+          L(`Clock drift accumulating (${act4.hours.toFixed(0)}h)`, `시계 오차 누적 중 (${act4.hours.toFixed(0)}시간 경과)`),
+          PAL.amber
+        );
       }
     }
 
@@ -3166,12 +3221,12 @@
   // =========================================================================
   function getPeGeom() {
     const wide = W >= 600;
-    const plateX = wide ? W * 0.34 : W * 0.36;
-    const anodeX = wide ? W * 0.65 : W * 0.84;
-    const plateTop = wide ? 92 : 104;
-    const plateBot = H - 56;
-    const lampX = wide ? W * 0.10 : W * 0.10;
-    const lampY = wide ? 86 : 94;
+    const plateX = wide ? W * 0.34 : W * 0.39;
+    const anodeX = wide ? W * 0.65 : W * 0.81;
+    const plateTop = wide ? 92 : 114;
+    const plateBot = wide ? H - 56 : H - 48;
+    const lampX = wide ? W * 0.10 : Math.max(44, W * 0.13);
+    const lampY = wide ? 86 : 112;
     return { wide, plateX, anodeX, plateTop, plateBot, lampX, lampY };
   }
 
@@ -3332,11 +3387,12 @@
     ctx.stroke();
 
     drawGlowOrb(g.lampX, g.lampY, 13, spec.color);
-    ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+    ctx.font = g.wide ? '700 12px "Pretendard", system-ui, sans-serif' : '700 11px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = spec.color;
-    ctx.textAlign = 'center';
-    ctx.fillText(L('Light Source', '광원'), g.lampX, g.lampY - 26);
+    ctx.textAlign = g.wide ? 'center' : 'left';
+    ctx.fillText(L('Light Source', '광원'), g.wide ? g.lampX : 14, g.lampY - 25);
     ctx.fillStyle = PAL.muted;
+    ctx.textAlign = 'center';
     ctx.font = '600 11px ui-monospace, SFMono-Regular, monospace';
     ctx.fillText(`${spec.nm}nm`, g.lampX, g.lampY + 30);
     ctx.restore();
@@ -3374,10 +3430,10 @@
       ctx.fill();
     }
 
-    ctx.font = '700 12px "Pretendard", system-ui, sans-serif';
+    ctx.font = g.wide ? '700 12px "Pretendard", system-ui, sans-serif' : '700 11px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = PAL.fg;
     ctx.textAlign = 'center';
-    ctx.fillText(L('Metal Plate (Electrons)', '금속판 (전자 대기)'), g.plateX, g.plateBot + 32);
+    ctx.fillText(g.wide ? L('Metal Plate (Electrons)', '금속판 (전자 대기)') : L('Metal Plate', '금속판'), g.plateX, g.plateBot + 30);
 
     // 양극 집진판
     const anodeGrad = ctx.createLinearGradient(g.anodeX - 5, g.plateTop + 10, g.anodeX + 5, g.plateBot - 10);
@@ -3391,7 +3447,7 @@
     ctx.stroke();
 
     ctx.fillStyle = actPe.currentMa > 0.3 ? PAL.gold : PAL.muted;
-    ctx.fillText(L('Collector (Anode)', '양극 (전류 수신)'), g.anodeX, g.plateBot + 32);
+    ctx.fillText(g.wide ? L('Collector (Anode)', '양극 (전류 수신)') : L('Collector', '양극 (전류)'), g.anodeX, g.plateBot + 30);
     ctx.restore();
 
     // 광자 파동 다발(Wave-packet) 그리기 — 진동수가 높을수록 파장이 촘촘함
@@ -3450,20 +3506,25 @@
       drawGlowOrb(e.x, e.y, 5, PAL.cyan);
     }
 
-    // 상태 말풍선
-    const midX = (g.plateX + g.anodeX) / 2;
+    // 상태 말풍선 (모바일에서는 진공관 위쪽에 깔끔히 배치해 전자 궤적을 가리지 않음)
+    const midX = g.wide ? (g.plateX + g.anodeX) / 2 : W * 0.56;
+    const bubY = g.wide ? g.plateTop + 32 : 76;
     if (!spec.ejects) {
       drawGlassBubble(
         midX,
-        g.plateTop + 32,
-        L(`Photon energy too low (${spec.ev.toFixed(2)} < 2.30 eV) · 0 electrons`, `광자 에너지 부족 (${spec.ev.toFixed(2)} < 2.30 eV) · 전자 0개`),
+        bubY,
+        g.wide
+          ? L(`Photon energy too low (${spec.ev.toFixed(2)} < 2.30 eV) · 0 electrons`, `광자 에너지 부족 (${spec.ev.toFixed(2)} < 2.30 eV) · 전자 0개`)
+          : L(`Too low (${spec.ev.toFixed(2)} < 2.30 eV) · 0 e⁻`, `에너지 부족 (${spec.ev.toFixed(2)} < 2.30 eV) · 0개`),
         PAL.red
       );
     } else {
       drawGlassBubble(
         midX,
-        g.plateTop + 32,
-        L('1 Photon → Ejects 1 Electron! Current flows', '광자 1개 → 전자 1개 튕겨냄! 전류 흐름'),
+        bubY,
+        g.wide
+          ? L('1 Photon → Ejects 1 Electron! Current flows', '광자 1개 → 전자 1개 튕겨냄! 전류 흐름')
+          : L('1 Photon → 1 Electron! Current ON', '광자 1개 → 전자 1개 방출! 전류 ON'),
         PAL.green
       );
     }
@@ -3641,15 +3702,29 @@
       ctx.fillText(`${actPe.currentMa.toFixed(1)} mA`, barX, py + ph - 18);
       ctx.restore();
     } else {
-      // 모바일 상단 텔레메트리
-      ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+      // 모바일 상단 텔레메트리 (좌측 미니 전구 상태 + 우측 광전류 수치, 코너 레티클 간섭 없음)
+      ctx.save();
+      if (lit > 0.1) drawGlowOrb(24, 26, 4.5, PAL.gold);
+      else {
+        ctx.fillStyle = '#475569';
+        ctx.beginPath();
+        ctx.arc(24, 26, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.font = '700 11px "Pretendard", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = lit > 0.1 ? PAL.gold : PAL.muted;
+      ctx.fillText(lit > 0.1 ? L('Bulb ON', '전구 ON') : L('Bulb OFF', '전구 OFF'), 34, 30);
+
+      ctx.font = '700 11px ui-monospace, SFMono-Regular, monospace';
       ctx.textAlign = 'right';
       ctx.fillStyle = actPe.currentMa > 0.2 ? PAL.green : PAL.muted;
       ctx.fillText(
-        L(`Current ${actPe.currentMa.toFixed(1)} mA · Threshold 2.3eV`, `광전류 ${actPe.currentMa.toFixed(1)} mA · 문턱 2.3eV`),
-        W - 16,
-        28
+        L(`${actPe.currentMa.toFixed(1)} mA · Threshold 2.3eV`, `광전류 ${actPe.currentMa.toFixed(1)} mA · 문턱 2.3eV`),
+        W - 20,
+        30
       );
+      ctx.restore();
     }
   }
 
@@ -4046,13 +4121,13 @@
       );
       ctx.restore();
     } else {
-      ctx.font = '700 12px ui-monospace, SFMono-Regular, monospace';
+      ctx.font = '700 11.5px ui-monospace, SFMono-Regular, monospace';
       ctx.fillStyle = PAL.cyan;
       ctx.textAlign = 'left';
-      ctx.fillText(L(`Hits ${actBm.hits}`, `충돌 ${actBm.hits}회`), 16, 28);
+      ctx.fillText(L(`Hits ${actBm.hits}`, `충돌 ${actBm.hits}회`), 20, 30);
       ctx.fillStyle = PAL.gold;
       ctx.textAlign = 'right';
-      ctx.fillText(L(`Drift ${distUm} μm`, `확산 ${distUm} μm`), W - 16, 28);
+      ctx.fillText(L(`Drift ${distUm} μm`, `확산 ${distUm} μm`), W - 20, 30);
     }
   }
 
@@ -4061,27 +4136,31 @@
   // =========================================================================
   function getLifeGeom() {
     const wide = W >= 640;
-    const mapX = 16;
-    const mapY = 16;
-    const mapW = wide ? Math.floor(W * 0.565) - 16 : W - 32;
-    const mapH = wide ? H - 32 : H - 122;
-    const panelX = wide ? mapX + mapW + 14 : 16;
+    const mapX = wide ? 16 : 12;
+    const mapY = wide ? 16 : 12;
+    const mapW = wide ? Math.floor(W * 0.565) - 16 : W - 24;
+    const mapH = wide ? H - 32 : H - 116;
+    const panelX = wide ? mapX + mapW + 14 : 12;
     const panelY = wide ? 16 : mapY + mapH + 10;
-    const panelW = wide ? W - panelX - 16 : W - 32;
+    const panelW = wide ? W - panelX - 16 : W - 24;
     const panelH = wide ? H - 32 : H - panelY - 12;
     return { wide, mapX, mapY, mapW, mapH, panelX, panelY, panelW, panelH };
   }
 
   function getLifeHotspots() {
     const g = getLifeGeom();
-    const { mapX, mapY, mapW, mapH } = g;
+    const { wide, mapX, mapY, mapW, mapH } = g;
+    const topY = wide ? 0.30 : 0.31;
+    const topMidY = wide ? 0.28 : 0.29;
+    const botY = wide ? 0.72 : 0.67;
+    const botMidY = wide ? 0.74 : 0.69;
     return [
-      { id: 'gps',       x: mapX + mapW * 0.20, y: mapY + mapH * 0.30, color: PAL.cyan,   shortEn: 'GPS · Phone', shortKo: 'GPS · 폰' },
-      { id: 'solar',     x: mapX + mapW * 0.50, y: mapY + mapH * 0.28, color: PAL.gold,   shortEn: 'Solar · Cam', shortKo: '태양광·카메라' },
-      { id: 'laser',     x: mapX + mapW * 0.81, y: mapY + mapH * 0.30, color: PAL.violet, shortEn: 'Laser · Net', shortKo: '광통신·레이저' },
-      { id: 'pet',       x: mapX + mapW * 0.20, y: mapY + mapH * 0.72, color: PAL.amber,  shortEn: 'PET Scan',    shortKo: '병원 PET' },
-      { id: 'gold',      x: mapX + mapW * 0.50, y: mapY + mapH * 0.74, color: PAL.gold,   shortEn: 'Gold · Car',  shortKo: '황금·배터리' },
-      { id: 'diffusion', x: mapX + mapW * 0.81, y: mapY + mapH * 0.72, color: PAL.green,  shortEn: 'HEPA · Fin',  shortKo: '공기청정·금융' },
+      { id: 'gps',       x: mapX + mapW * 0.20, y: mapY + mapH * topY,    color: PAL.cyan,   shortEn: 'GPS · Phone', shortKo: 'GPS · 폰' },
+      { id: 'solar',     x: mapX + mapW * 0.50, y: mapY + mapH * topMidY, color: PAL.gold,   shortEn: 'Solar · Cam', shortKo: '태양광·카메라' },
+      { id: 'laser',     x: mapX + mapW * 0.81, y: mapY + mapH * topY,    color: PAL.violet, shortEn: 'Laser · Net', shortKo: '광통신·레이저' },
+      { id: 'pet',       x: mapX + mapW * 0.20, y: mapY + mapH * botY,    color: PAL.amber,  shortEn: 'PET Scan',    shortKo: '병원 PET' },
+      { id: 'gold',      x: mapX + mapW * 0.50, y: mapY + mapH * botMidY, color: PAL.gold,   shortEn: 'Gold · Car',  shortKo: '황금·배터리' },
+      { id: 'diffusion', x: mapX + mapW * 0.81, y: mapY + mapH * botY,    color: PAL.green,  shortEn: 'HEPA · Fin',  shortKo: '공기청정·금융' },
     ];
   }
 
@@ -4647,7 +4726,13 @@
     ctx.font = '600 11px "Pretendard", system-ui, sans-serif';
     ctx.fillStyle = 'rgba(148, 163, 184, 0.82)';
     ctx.textAlign = 'left';
-    ctx.fillText(L('EINSTEIN EVERYDAY MAP · CLICK ANY ICON', '생활 속 아인슈타인 지도 · 아이콘을 클릭하세요'), g.mapX + 14, g.mapY + 22);
+    ctx.fillText(
+      g.wide
+        ? L('EINSTEIN EVERYDAY MAP · CLICK ANY ICON', '생활 속 아인슈타인 지도 · 아이콘을 클릭하세요')
+        : L('EINSTEIN EVERYDAY MAP · TAP ANY ICON', '생활 속 아인슈타인 지도 · 아이콘을 터치하세요'),
+      g.mapX + 14,
+      g.mapY + 22
+    );
     ctx.restore();
 
     // ---------- 우측(또는 하단): 실시간 작동 원리 줌인 패널 ----------
@@ -4721,7 +4806,7 @@
   function resizeStage() {
     const rect = stageWrap.getBoundingClientRect();
     W = Math.max(300, Math.floor(rect.width));
-    H = W < 600 ? 360 : 390;
+    H = W < 600 ? (currentAct === 8 ? 376 : 336) : 390;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     stageCanvas.width = Math.floor(W * dpr);
     stageCanvas.height = Math.floor(H * dpr);
